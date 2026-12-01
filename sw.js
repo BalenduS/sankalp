@@ -1,4 +1,4 @@
-const VERSION = 'sankalp-v27';
+const VERSION = 'sankalp-v28';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/logo.svg', './vendor/supabase.min.js', './jaap.css', './theme.css', './jaap-core.js', './jaap.js'];
 
 self.addEventListener('install', (e) => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   // App page: network first so updates arrive, cache fallback offline.
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('/index.html'))) {
     e.respondWith(
-      fetch(req).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return r; })
+      fetch(req, { cache: 'no-cache' }).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return r; })
         .catch(() => caches.match('./index.html'))
     );
     return;
