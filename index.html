@@ -888,10 +888,11 @@ const KINDS = {
     { n: '21 × 3', days: 21, count: 3, d: '3 paaths a day' }, { n: '11 days', days: 11, count: 1, d: '1 paath a day' },
   ] },
   karya_siddhi: { title: 'Karya Siddhi Hanuman Mantra', unit: 'mala', emoji: '🙏', reader: 'devitext', deity: 'hanuman', texts: ['karyasiddhi'],
-    about: 'Sita\'s words to Hanuman in the Valmiki Ramayana (Sundara Kanda 5.39.4): "In this task you are the authority, best of vanaras. Hanuman, make the effort and end my sorrow." Chanted for success in an undertaking. Keep the mantra open, chant it on your mala 108 times, then mark the mala complete.',
+    about: 'Sita\'s words to Hanuman in the Valmiki Ramayana (Sundara Kanda 5.39.4): "In this task you are the authority, best of vanaras. Hanuman, make the effort and end my sorrow." Chanted for success in an undertaking. Choose malas (chant it 108 times on your mala, then mark the mala complete) or simply recite it 3 times a day.',
     plans: [
     { n: '41 days', days: 41, count: 1, d: '1 mala (108) a day' }, { n: '21 days', days: 21, count: 1, d: '1 mala (108) a day' },
     { n: '41 × 3', days: 41, count: 3, d: '3 malas a day' }, { n: '11 days', days: 11, count: 1, d: '1 mala (108) a day' },
+    { n: '3 times · 41 days', days: 41, count: 3, unit: 'recitation', d: 'Recite it 3 times a day' }, { n: '3 times · 21 days', days: 21, count: 3, unit: 'recitation', d: 'Recite it 3 times a day' },
   ] },
   japa: { title: 'Om Shri Hanumate Namah', unit: 'mala', emoji: '🕉️', deity: 'hanuman', plans: [
     { n: '40 days', days: 40, count: 1, d: '1 mala (108) a day' }, { n: '21 days', days: 21, count: 3, d: '3 malas a day' },
@@ -2056,7 +2057,7 @@ function openReader(id, atStart) {
   const { title, units } = readerUnits(s, S.readIntro === id);
   const cards = S.readMode === 'cards';
   S.rUnits = units.length; S.rList = units;
-  const doneBtn = `✓ ${s.unit === 'mala' ? 'Mala' : 'Paath'} complete · ${Math.min(c + 1, target)} of ${target}`;
+  const doneBtn = `✓ ${(s.unit || 'paath').replace(/^./, (c) => c.toUpperCase())} complete · ${Math.min(c + 1, target)} of ${target}`;
   const segs = !cards ? '' : units.length <= 12 ? `<div class="rsegs" id="rsegs">${units.map(() => '<i></i>').join('')}</div>` : `<div class="rsegs bar" id="rsegs"><i><b id="rbar2"></b></i></div>`;
   const vsn = kindOf(s).reader === 'vishnu', jump = cards && units.some((u) => u.section);
   const hasMean = units.some((u) => u.mkey);
@@ -2223,9 +2224,9 @@ document.addEventListener('click', async (e) => {
     case 'sheet-bg': if (e.target === el) closeSheet(); break;
     case 'kind': { readForm(); const k = KINDS[id]; const dd = deityOf(id).days;
       const st = dd.includes(new Date().getDay()) ? today() : dd.map((w) => nextWeekday(w)).sort()[0];
-      Object.assign(S.form, { kind: id, title: k.title, unit: k.unit, plan: 0, days: k.plans[0].days || 0, months: k.plans[0].months || null, count: k.plans[0].count, start: st, texts: k.pick ? k.texts.slice() : null });
+      Object.assign(S.form, { kind: id, title: k.title, unit: k.plans[0].unit || k.unit, plan: 0, days: k.plans[0].days || 0, months: k.plans[0].months || null, count: k.plans[0].count, start: st, texts: k.pick ? k.texts.slice() : null });
       if (S.form.months) S.form.days = formDays(S.form); rerenderSheet(); break; }
-    case 'plan': { readForm(); const p = KINDS[S.form.kind].plans[+id]; Object.assign(S.form, { plan: +id, days: p.days || 0, months: p.months || null, count: p.count });
+    case 'plan': { readForm(); const p = KINDS[S.form.kind].plans[+id]; Object.assign(S.form, { plan: +id, days: p.days || 0, months: p.months || null, count: p.count, unit: p.unit || KINDS[S.form.kind].unit });
       if (S.form.months) S.form.days = formDays(S.form); rerenderSheet(); break; }
     case 'start': readForm(); S.form.start = id; if (S.form.months) S.form.days = formDays(S.form); rerenderSheet(); break;
     case 'who': { readForm(); const w = S.form.who; S.form.who = w.includes(id) ? (w.length > 1 ? w.filter((x) => x !== id) : w) : [...w, id]; rerenderSheet(); break; }
