@@ -18,6 +18,7 @@
     ['ram', 'Ram', 'Ram Naam', 'The single name, Ram, repeated with each breath.'],
     ['omnamonarayanaya', 'Om Namo Narayanaya', 'Ashtakshari Mantra', 'The eight-syllable mantra of Narayana.'],
     ['hanumate', 'Om Shri Hanumate Namah', 'Hanuman Mantra', 'A salutation to Hanumanji, for strength and protection.'],
+    ['karyasiddhi', 'Karya Siddhi Hanuman Mantra', 'Sundara Kanda 5.39.4', 'Tvamasmin karya niryoge… chanted for success in an undertaking.'],
     ['ganapataye', 'Om Gam Ganapataye Namah', 'Ganesha Mantra', 'Chanted before beginnings, to remove obstacles.'],
     ['shriramjairam', 'Shri Ram Jai Ram Jai Jai Ram', 'Taraka Mantra', 'The thirteen-syllable Ram mantra.'],
     ['vasudevaya', 'Om Namo Bhagavate Vasudevaya', 'Dwadashakshari Mantra', 'The twelve-syllable mantra of Vishnu.'],

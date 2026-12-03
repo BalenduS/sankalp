@@ -511,6 +511,12 @@ const DEVI_TEXTS = {
       ['', 'इति श्रीरुद्रयामले गौरीतन्त्रे शिवपार्वतीसंवादे\nकुञ्जिकास्तोत्रं सम्पूर्णम्।\n॥ ॐ तत्सत् ॥', null],
     ],
   },
+  karyasiddhi: {
+    title: 'कार्यसिद्धि हनुमन्मन्त्रः', name: 'कार्यसिद्धि मन्त्रः', short: 'कार्यसिद्धि',
+    rows: [
+      ['सुन्दरकाण्डम् · 5.39.4', 'त्वमस्मिन् कार्यनिर्योगे प्रमाणं हरिसत्तम।\nहनुमन् यत्नमास्थाय दुःखक्षयकरो भव॥', null],
+    ],
+  },
   // Navagraha Vedic mantras (Krishna Yajurveda / Taittiriya): graha mantra, two devata mantras, closing namaskara
   ng_budha: {
     title: 'बुधः', name: 'बुधः', short: 'बुधः',
@@ -881,6 +887,12 @@ const KINDS = {
     { n: '21 days', days: 21, count: 1, d: '1 paath a day' }, { n: '41 days', days: 41, count: 1, d: '1 paath a day' },
     { n: '21 × 3', days: 21, count: 3, d: '3 paaths a day' }, { n: '11 days', days: 11, count: 1, d: '1 paath a day' },
   ] },
+  karya_siddhi: { title: 'Karya Siddhi Hanuman Mantra', unit: 'mala', emoji: '🙏', reader: 'devitext', deity: 'hanuman', texts: ['karyasiddhi'],
+    about: 'Sita\'s words to Hanuman in the Valmiki Ramayana (Sundara Kanda 5.39.4): "In this task you are the authority, best of vanaras. Hanuman, make the effort and end my sorrow." Chanted for success in an undertaking. Keep the mantra open, chant it on your mala 108 times, then mark the mala complete.',
+    plans: [
+    { n: '41 days', days: 41, count: 1, d: '1 mala (108) a day' }, { n: '21 days', days: 21, count: 1, d: '1 mala (108) a day' },
+    { n: '41 × 3', days: 41, count: 3, d: '3 malas a day' }, { n: '11 days', days: 11, count: 1, d: '1 mala (108) a day' },
+  ] },
   japa: { title: 'Om Shri Hanumate Namah', unit: 'mala', emoji: '🕉️', deity: 'hanuman', plans: [
     { n: '40 days', days: 40, count: 1, d: '1 mala (108) a day' }, { n: '21 days', days: 21, count: 3, d: '3 malas a day' },
     { n: '41 days', days: 41, count: 11, d: '11 malas a day' }, { n: '11 days', days: 11, count: 1, d: '1 mala a day' },
@@ -891,7 +903,7 @@ const KINDS = {
   ] },
 };
 const kindOf = (s) => KINDS[s.kind] || KINDS.custom;
-const GLYPH = { chalisa: 'ह', saptashloki: 'दु', devi_trayam: 'अ', navagraha: 'न', vishnu: 'वि', ganesha: 'ग', sundarkand: 'सु', bajrang: 'ब', japa: 'ॐ', custom: '✦' };
+const GLYPH = { chalisa: 'ह', saptashloki: 'दु', devi_trayam: 'अ', navagraha: 'न', vishnu: 'वि', ganesha: 'ग', sundarkand: 'सु', bajrang: 'ब', karya_siddhi: 'का', japa: 'ॐ', custom: '✦' };
 const glyphOf = (kind) => GLYPH[kind] || '✦';
 KINDS.navagraha.pick = true;
 KINDS.navagraha.parts = { ng_budha: ['बुधः', 'Budha'], ng_guru: ['बृहस्पतिः', 'Guru'], ng_chandra: ['सोमः', 'Chandra'], ng_kuja: ['अङ्गारकः', 'Kuja'], ng_ketu: ['केतुः', 'Ketu'],
@@ -1494,7 +1506,7 @@ function todayCard(s, t) {
         <div class="small">${done ? 'Done today' : `of ${s.daily_target} · tap +1`}</div></div></div></div>
       <div class="side">${k.reader ? `<button class="mini" data-act="read" data-id="${s.id}" aria-label="Read">📖</button>` : `<button class="mini" data-act="fill" data-id="${s.id}" aria-label="Mark all">✓</button>`}</div>
     </div>
-    <div class="hint">${done ? `🙏 ${remain > 0 ? remain + ' days to go' : 'Final day!'}` : k.reader ? 'Tap the circle after each paath, or 📖 to read along' : 'Tap after each ' + esc(s.unit) + ' · ✓ marks today complete'}</div>
+    <div class="hint">${done ? `🙏 ${remain > 0 ? remain + ' days to go' : 'Final day!'}` : k.reader ? `Tap the circle after each ${esc(s.unit)}, or 📖 to ${s.unit === 'mala' ? 'see the mantra' : 'read along'}` : 'Tap after each ' + esc(s.unit) + ' · ✓ marks today complete'}</div>
     <div class="dots">${dayStates(s).map((x) => `<i class="${x.st}" title="${fmt(x.d)}"></i>`).join('')}</div>
   </div>`;
 }
@@ -2044,7 +2056,7 @@ function openReader(id, atStart) {
   const { title, units } = readerUnits(s, S.readIntro === id);
   const cards = S.readMode === 'cards';
   S.rUnits = units.length; S.rList = units;
-  const doneBtn = `✓ Paath complete · ${Math.min(c + 1, target)} of ${target}`;
+  const doneBtn = `✓ ${s.unit === 'mala' ? 'Mala' : 'Paath'} complete · ${Math.min(c + 1, target)} of ${target}`;
   const segs = !cards ? '' : units.length <= 12 ? `<div class="rsegs" id="rsegs">${units.map(() => '<i></i>').join('')}</div>` : `<div class="rsegs bar" id="rsegs"><i><b id="rbar2"></b></i></div>`;
   const vsn = kindOf(s).reader === 'vishnu', jump = cards && units.some((u) => u.section);
   const hasMean = units.some((u) => u.mkey);

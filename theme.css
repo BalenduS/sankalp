@@ -167,6 +167,7 @@ html[data-theme="night"] .glist,html[data-theme="night"] .card,html[data-theme="
 .reader{background:var(--paper)}
 .reader header{border:0;padding-bottom:4px}
 .reader header .ttl{text-align:center;font-family:var(--font);font-weight:500;font-size:14px;color:var(--muted)}
+.reader.tel header .ttl{font-family:"Noto Sans Telugu","Noto Serif Telugu",var(--font),sans-serif;letter-spacing:0;text-transform:none}
 .reader header .btn.line,.reader header .aa{width:44px;height:44px;border-radius:50%;border:0;background:var(--line2);color:var(--ink);padding:0;font-weight:600;font-size:15px}
 .rsegs{display:flex;gap:4px;padding:calc(var(--safeT) + 10px) 16px 0}
 .rsegs i{flex:1;height:4px;border-radius:3px;background:var(--line)}
