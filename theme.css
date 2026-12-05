@@ -301,3 +301,53 @@ html[data-theme="night"] nav.tabs button.on{color:var(--accent)}
 .top .sync{font-size:0;gap:0}
 html[data-theme="night"] .stag.part,html[data-theme="night"] .stag.soon{background:var(--amber);color:#1A1205}
 html[data-theme="day"] .rcard:not(.v) .ctext,html[data-theme="day"] .doha,html[data-theme="day"] .rcard .opener,html[data-theme="day"] .reader:not(.is-cards) .opener{color:#052F2F}
+
+/* ---- japa counter (Sādhana style) ---- */
+.jc{position:fixed;inset:0;z-index:50;background:#052F2F;color:#fff;display:flex;flex-direction:column;padding:calc(var(--safeT) + 14px) 20px calc(var(--safeB) + 20px);overflow-y:auto;font-family:var(--font)}
+.jc-top{display:flex;justify-content:space-between;align-items:center}
+.jc-back{display:flex;align-items:center;gap:6px;background:none;border:0;color:rgba(255,255,255,.85);font-size:15px;font-weight:600;padding:8px 4px}
+.jc-pill{background:rgba(255,185,62,.18);color:#FFB93E;font-size:12px;font-weight:600;border-radius:12px;padding:5px 11px}
+.jc-body{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:10px}
+.jc-name{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.jc-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:3px}
+.jc-mantra{font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;font-size:20px;line-height:1.7;font-weight:500;margin:14px 6px 4px;max-width:380px}
+.jc.tel .jc-mantra{font-family:"Noto Serif Telugu",serif}
+.jc-grahas{display:flex;gap:5px;margin:10px 0 2px;flex-wrap:wrap;justify-content:center}
+.jc-grahas span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:700;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}
+.jc-grahas span.done{background:#15956E;color:#fff}
+.jc-grahas span.now{background:#FFB93E;color:#052F2F}
+.jc-sizes{display:flex;background:rgba(255,255,255,.08);border-radius:8px;padding:3px;margin:16px 0 14px;gap:2px}
+.jc-sizes button{border:0;background:transparent;color:rgba(255,255,255,.7);font-weight:600;font-size:13.5px;padding:7px 15px;border-radius:6px;font-family:inherit}
+.jc-sizes button.on{background:#fff;color:#052F2F}
+.jc-ring{position:relative;width:240px;height:240px;border:0;background:none;padding:0;color:#fff;touch-action:manipulation;transition:transform .1s;flex:none}
+.jc-ring:active{transform:scale(.97)}
+.jc-ring svg{position:absolute;inset:0}
+.jc-ring circle{fill:rgba(255,255,255,.2);transition:fill .15s ease}
+.jc-ring circle.bg{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.08);stroke-width:1}
+.jc-ring circle.on{fill:#15956E}
+.jc-ring.done circle.on{fill:#FFB93E}
+.jc-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.jc-n{font-size:52px;font-weight:750;line-height:1}
+.jc-n.pop{animation:jcpop .18s ease}
+@keyframes jcpop{from{transform:scale(1.12)}to{transform:scale(1)}}
+.jc-of{font-size:14px;color:rgba(255,255,255,.5);margin-top:4px}
+.jc-hint{font-size:11px;color:rgba(255,255,255,.35);margin-top:8px;max-width:150px}
+.jc-foot{display:flex;gap:10px;margin-top:18px}
+.jc-ghost{flex:0 0 34%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:8px;font-weight:600;font-size:15px;padding:14px;font-family:inherit}
+.jc-ghost:disabled{opacity:.35}
+.jc-main{flex:1;border:0;background:#15956E;color:#fff;border-radius:8px;font-weight:700;font-size:15px;padding:14px;font-family:inherit}
+.jc-main.off{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.jc-flash{position:fixed;left:50%;top:calc(var(--safeT) + 70px);transform:translateX(-50%);background:#FFB93E;color:#052F2F;font-weight:700;font-size:14px;border-radius:12px;padding:9px 16px;white-space:nowrap;animation:jcflash 2.2s ease forwards;z-index:3}
+@keyframes jcflash{0%{opacity:0;transform:translate(-50%,-8px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.chips.msize .chip{min-width:62px;justify-content:center;text-align:center}
+
+/* ---- Jaap tab counter: Sādhana teal ---- */
+.jp-counter{--bg:#052F2F;--ink:#FFFFFF;--muted:rgba(255,255,255,.55);--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.14);--h0:rgba(255,255,255,.2);--gold:#FFB93E;--gold2:#15956E;--goldSoft:rgba(255,185,62,.18);--shadow:none;color:#fff}
+.jp-counter .name{color:#fff;font-family:var(--font);font-weight:700;font-size:clamp(24px,7vw,34px)}
+.jp-counter .jp-fin{background:#15956E;color:#fff;border:0}
+.jp-counter header .jp-ic{color:rgba(255,255,255,.85)}
+.jp-mala .num{font-family:var(--font);font-weight:750}
+.jp-counter .jp-flash{background:#FFB93E;color:#052F2F}
+.jp-sizes{display:flex;background:rgba(255,255,255,.08);border-radius:8px;padding:3px;margin-top:12px;gap:2px}
+.jp-sizes button{border:0;background:transparent;color:rgba(255,255,255,.7);font-weight:600;font-size:13.5px;padding:7px 15px;border-radius:6px;font-family:inherit}
+.jp-sizes button.on{background:#fff;color:#052F2F}

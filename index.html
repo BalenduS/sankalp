@@ -894,6 +894,12 @@ const KINDS = {
     { n: '41 × 3', days: 41, count: 3, d: '3 malas a day' }, { n: '11 days', days: 11, count: 1, d: '1 mala (108) a day' },
     { n: '3 times · 41 days', days: 41, count: 3, unit: 'recitation', d: 'Recite it 3 times a day' }, { n: '3 times · 21 days', days: 21, count: 3, unit: 'recitation', d: 'Recite it 3 times a day' },
   ] },
+  navagraha_japa: { title: 'Navagraha Japa', unit: 'mala', emoji: '🪐', deity: 'navagraha',
+    about: 'The nine graha beeja mantras, one mala each, Surya to Ketu. The counter moves to the next graha after each mala.',
+    plans: [
+    { n: '41 days', days: 41, count: 9, d: '1 mala for each of the 9 grahas' }, { n: '21 days', days: 21, count: 9, d: '1 mala for each graha' },
+    { n: '11 days', days: 11, count: 9, d: '1 mala for each graha' }, { n: '108 days', days: 108, count: 9, d: '1 mala for each graha' },
+  ] },
   japa: { title: 'Om Shri Hanumate Namah', unit: 'mala', emoji: '🕉️', deity: 'hanuman', plans: [
     { n: '40 days', days: 40, count: 1, d: '1 mala (108) a day' }, { n: '21 days', days: 21, count: 3, d: '3 malas a day' },
     { n: '41 days', days: 41, count: 11, d: '11 malas a day' }, { n: '11 days', days: 11, count: 1, d: '1 mala a day' },
@@ -904,7 +910,7 @@ const KINDS = {
   ] },
 };
 const kindOf = (s) => KINDS[s.kind] || KINDS.custom;
-const GLYPH = { chalisa: 'ह', saptashloki: 'दु', devi_trayam: 'अ', navagraha: 'न', vishnu: 'वि', ganesha: 'ग', sundarkand: 'सु', bajrang: 'ब', karya_siddhi: 'का', japa: 'ॐ', custom: '✦' };
+const GLYPH = { chalisa: 'ह', saptashloki: 'दु', devi_trayam: 'अ', navagraha: 'न', vishnu: 'वि', ganesha: 'ग', sundarkand: 'सु', bajrang: 'ब', karya_siddhi: 'का', navagraha_japa: 'ग्र', japa: 'ॐ', custom: '✦' };
 const glyphOf = (kind) => GLYPH[kind] || '✦';
 KINDS.navagraha.pick = true;
 KINDS.navagraha.parts = { ng_budha: ['बुधः', 'Budha'], ng_guru: ['बृहस्पतिः', 'Guru'], ng_chandra: ['सोमः', 'Chandra'], ng_kuja: ['अङ्गारकः', 'Kuja'], ng_ketu: ['केतुः', 'Ketu'],
@@ -1495,7 +1501,7 @@ function todayRow(s, t) {
     ? `<button class="tick multi" data-act="tick" data-id="${s.id}" aria-label="Add one ${esc(s.unit)}"><svg class="r" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--tick)" stroke-width="2.5"/><circle cx="18" cy="18" r="16" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>${c}</button>`
     : `<button class="tick${done ? ' done' : ''}" data-act="tick" data-id="${s.id}" aria-label="${done ? 'Done — tap to undo' : 'Mark done'}">${done ? CHECK : ''}</button>`;
   const tag = done ? `<span class="stag done">${st >= 2 ? '🔥 ' + st : 'Done'}</span>` : c > 0 ? `<span class="stag part">${c} / ${s.daily_target}</span>` : `<span class="stag">${s.daily_target} ${esc(s.unit)}${s.daily_target > 1 ? 's' : ''}</span>`;
-  const right = `${!done && k.reader ? `<button class="srow-read" data-act="read" data-id="${s.id}">Read</button>` : ''}
+  const right = `${!done && s.unit === 'mala' ? `<button class="srow-read" data-act="japa" data-id="${s.id}">Count</button>` : !done && k.reader ? `<button class="srow-read" data-act="read" data-id="${s.id}">Read</button>` : ''}
       <div class="scol">${tag}<span class="sbar ${done ? 'done' : c > 0 ? 'part' : ''}"><i style="width:${Math.round(frac * 100)}%"></i></span></div>`;
   return `<div class="srow${done ? ' done' : ''}${open ? ' open' : ''}" data-id="${s.id}">
     <div class="srow-top">${tick}
@@ -1510,7 +1516,7 @@ function todayRow(s, t) {
           ${ringSvg(c / s.daily_target, done, s.id)}
           <div class="inner"><div><div class="big">${done && s.daily_target === 1 ? '✓' : c}</div>
           <div class="small">${done ? 'Done today' : `of ${s.daily_target} · tap +1`}</div></div></div></div>
-        <div class="side">${k.reader ? `<button class="mini" data-act="read" data-id="${s.id}" aria-label="Read">📖</button>` : `<button class="mini" data-act="fill" data-id="${s.id}" aria-label="Mark all">✓</button>`}</div>
+        <div class="side">${s.unit === 'mala' ? `<button class="mini" data-act="japa" data-id="${s.id}" aria-label="Japa counter">📿</button>` : k.reader ? `<button class="mini" data-act="read" data-id="${s.id}" aria-label="Read">📖</button>` : `<button class="mini" data-act="fill" data-id="${s.id}" aria-label="Mark all">✓</button>`}</div>
       </div>
       <div class="dots">${dayStates(s).map((x) => `<i class="${x.st}" title="${fmt(x.d)}"></i>`).join('')}</div>
       <div class="actions"><button class="btn sm line" data-act="edit" data-id="${s.id}">Edit</button>${st >= 2 ? `<span class="streak"><b>🔥</b> ${st} days in a row</span>` : ''}</div>
@@ -1797,7 +1803,7 @@ function openNew() {
   const p = KINDS.chalisa.plans[0];
   S.form = { mode: 'new', kind: 'chalisa', title: KINDS.chalisa.title, unit: 'paath', plan: 0, days: p.days, count: p.count,
     start: new Date().getDay() === 2 || new Date().getDay() === 6 ? today() : nextWeekday(2), sankalp: '',
-    reminder: '06:00', nudgeOn: true, nudge: '21:00', who: [S.me], strict: true, step: 0, texts: null };
+    reminder: '06:00', nudgeOn: true, nudge: '21:00', who: [S.me], strict: true, step: 0, texts: null, mala: 108 };
   openSheet();
 }
 function openEdit(id) {
@@ -1805,7 +1811,7 @@ function openEdit(id) {
   S.form = { mode: 'edit', id, title: s.title, sankalp: s.sankalp || '', reminder: (s.reminder_time || '').slice(0, 5),
     nudgeOn: !!s.nudge_time, nudge: (s.nudge_time || '21:00').slice(0, 5), status: s.status,
     count: s.daily_target, days: s.total_days, start: s.start_date, unit: s.unit, strict: s.strict !== false,
-    kind: s.kind, texts: kindOf(s).pick ? (partsOf(s) || []).slice() : null };
+    kind: s.kind, texts: kindOf(s).pick ? (partsOf(s) || []).slice() : null, mala: s.mala_size || 108 };
   openSheet();
 }
 function openSheet() { document.getElementById('layer').innerHTML = `<div class="sheet-bg" data-act="sheet-bg"><div class="sheet">${sheetHtml()}</div></div>`; }
@@ -1823,6 +1829,7 @@ function sheetHtml() {
       ${ek.pick ? `<div class="lbl">Grahas to read</div>${partsPicker(ek, f.texts || [])}` : ''}
       <div class="two" style="margin-top:14px"><div><label>${esc(U)}s per day</label><input data-f="count" type="number" inputmode="numeric" min="1" max="10000" value="${f.count}"></div>
         <div><label>Total days</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div></div>
+      ${(f.unit || '').trim() === 'mala' ? `<div class="lbl">Beads in one mala</div><div class="chips msize">${MALA_SIZES.map((n) => `<button class="chip ${+f.mala === n ? 'on' : ''}" data-act="msize" data-id="${n}">${n}</button>`).join('')}</div>` : ''}
       ${begun ? `<div class="muted" style="font-size:12px;margin:6px 2px">A new count applies from today. Days already completed stay completed.</div>`
         : `<div class="lbl">Start date</div><input data-f="start" type="date" value="${f.start}">`}
       <div class="lbl">Sankalp (intention)</div><textarea data-f="sankalp" rows="2" maxlength="200" placeholder="Optional">${esc(f.sankalp)}</textarea>
@@ -1859,6 +1866,7 @@ function sheetHtml() {
         ${k.plans.map((p, i) => `<button class="chip ${f.plan === i ? 'on' : ''}" data-act="plan" data-id="${i}">${esc(p.n)}<small>${esc(p.d)}</small></button>`).join('')}</div>
       <div class="two" style="margin-top:10px"><div><label>${k.series ? 'Days per stage' : 'Days'}</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div>
         <div><label id="unitlbl">${esc((f.unit || 'times').replace(/^./, (c) => c.toUpperCase()))}s per day</label><input data-f="count" type="number" inputmode="numeric" min="1" max="10000" value="${f.count}"></div></div>
+      ${(f.unit || '').trim() === 'mala' ? `<div class="lbl">Beads in one mala</div><div class="chips msize">${MALA_SIZES.map((n) => `<button class="chip ${+f.mala === n ? 'on' : ''}" data-act="msize" data-id="${n}">${n}</button>`).join('')}</div>` : ''}
       <div class="lbl">Begins</div><div class="chips">
         ${starts.map(([d, l]) => `<button class="chip ${f.start === d ? 'on' : ''}" data-act="start" data-id="${d}">${l}</button>`).join('')}
         <input data-f="start" type="date" value="${f.start}" style="width:auto;flex:1;min-width:150px"></div>
@@ -1958,7 +1966,8 @@ function createSadhanas() {
   f.who.forEach((mid) => {
     const s = { id: uid(), family_code: S.family, member_id: mid, kind: f.kind, title, unit: (f.unit || 'times').trim(), texts: KINDS[f.kind].pick ? f.texts : null,
       daily_target: count, total_days: days, start_date: f.start, excused_dates: [], reminder_time: f.reminder || null,
-      nudge_time: f.nudgeOn && f.nudge ? f.nudge : null, sankalp: f.sankalp.trim() || null, status: 'active', strict: f.strict !== false, created_at: now, updated_at: now };
+      nudge_time: f.nudgeOn && f.nudge ? f.nudge : null, sankalp: f.sankalp.trim() || null, status: 'active', strict: f.strict !== false,
+      mala_size: (f.unit || '').trim() === 'mala' ? (+f.mala || 108) : null, created_at: now, updated_at: now };
     S.data.sadhanas.push(s);
     queue({ t: 'upsert', table: 'sk_sadhanas', row: s, key: 'sd:' + s.id });
   });
@@ -1974,6 +1983,7 @@ function saveEdit() {
   if (!(days >= 1 && days <= 1000)) return toast('Days should be 1–1000');
   const patch = { title: f.title.trim(), sankalp: f.sankalp.trim() || null, reminder_time: f.reminder || null,
     nudge_time: f.nudgeOn && f.nudge ? f.nudge : null, last_reminded_on: null, last_nudged_on: null, total_days: days, strict: f.strict !== false };
+  if (s.unit === 'mala') patch.mala_size = +f.mala || 108;
   if ((KINDS[f.kind] || {}).pick) { if (!(f.texts || []).length) return toast('Choose at least one graha'); patch.texts = f.texts; }
   if (s.start_date > t) {
     if (!f.start) return toast('Pick a start date');
@@ -2078,6 +2088,93 @@ function cardsHtml(U) {
     `<section class="rcard${u.cls === 'verse' ? ' v' : ''}${u.grp ? ' grp' : ''}${u.html.replace(/<[^>]+>/g, '').length > 120 ? ' long' : ''}" data-i="${i}"><div class="rcard-in">
       ${u.top || ''}${u.label ? `<div class="clabel">${u.label}</div>` : ''}<div class="ctext">${u.html}</div>
     </div></section>`).join('')}</div>`;
+}
+// ------------------------------------------------------------------ japa counter (mala sankalps)
+const MALA_SIZES = [9, 27, 108, 1008];
+const malaOf = (s) => s.mala_size || 108;
+const NAVA_JAPA = [
+  ['सूर्यः', 'Surya', 'Sun · Ravi', 'ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः'],
+  ['चन्द्रः', 'Chandra', 'Moon · Soma', 'ॐ श्रां श्रीं श्रौं सः चन्द्राय नमः'],
+  ['मङ्गलः', 'Mangala', 'Mars · Kuja', 'ॐ क्रां क्रीं क्रौं सः भौमाय नमः'],
+  ['बुधः', 'Budha', 'Mercury', 'ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः'],
+  ['गुरुः', 'Guru', 'Jupiter · Brihaspati', 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः'],
+  ['शुक्रः', 'Shukra', 'Venus', 'ॐ द्रां द्रीं द्रौं सः शुक्राय नमः'],
+  ['शनिः', 'Shani', 'Saturn', 'ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः'],
+  ['राहुः', 'Rahu', 'North node', 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः'],
+  ['केतुः', 'Ketu', 'South node', 'ॐ स्रां स्रीं स्रौं सः केतवे नमः'],
+];
+function japaInfo(s, c) {
+  const tr = (x) => S.script === 'tel' ? toTelugu(x) : x;
+  if (s.kind === 'navagraha_japa') { const g = NAVA_JAPA[c % 9]; return { name: `${g[1]} · ${tr(g[0])}`, sub: g[2], text: tr(g[3]), graha: c % 9 }; }
+  if (s.kind === 'karya_siddhi') return { name: s.title, sub: 'Sundara Kanda 5.39.4', text: tr(DEVI_TEXTS.karyasiddhi.rows[0][1]).replace(/\n/g, '<br>') };
+  if (s.kind === 'japa') return { name: s.title, sub: 'Hanuman japa', text: tr('ॐ श्री हनुमते नमः') };
+  return { name: s.title, sub: '', text: '' };
+}
+const beadKey = () => LS.get('beads', {});
+function beadsOf(id) { const b = beadKey()[id]; return b && b.d === today() ? b.n : 0; }
+function setBeads(id, n) { const b = beadKey(); b[id] = { d: today(), n }; LS.set('beads', b); }
+function openJapa(id) { S.japa = id; paintJapa(); if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { S.wake = w; }).catch(() => {}); }
+function closeJapa() { S.japa = null; document.getElementById('layer').innerHTML = ''; try { S.wake && S.wake.release(); } catch {} render(); }
+function paintJapa(pop) {
+  const s = S.data.sadhanas.find((x) => x.id === S.japa); if (!s) return;
+  const size = malaOf(s), c = logOf(s.id, today()), target = s.daily_target, done = c >= target;
+  const n = done ? 0 : beadsOf(s.id), info = japaInfo(s, Math.min(c, done ? c - 1 : c));
+  const B = Math.min(size, 108), R = 107, fill = done ? B : Math.floor((n / size) * B);
+  let beads = '';
+  for (let i = 0; i < B; i++) { const a = (-90 + (360 * i) / B) * Math.PI / 180; beads += `<circle cx="${(120 + R * Math.cos(a)).toFixed(2)}" cy="${(120 + R * Math.sin(a)).toFixed(2)}" r="${B <= 27 ? 7 : 4.5}" class="${i < fill ? 'on' : ''}"/>`; }
+  const st = streakOf(s);
+  const grahas = s.kind === 'navagraha_japa' ? `<div class="jc-grahas">${NAVA_JAPA.map((g, i) => `<span class="${i < c ? 'done' : i === c % 9 && !done ? 'now' : ''}" title="${g[1]}">${['Su', 'Ch', 'Ma', 'Bu', 'Gu', 'Śu', 'Śa', 'Ra', 'Ke'][i]}</span>`).join('')}</div>` : '';
+  const host = document.getElementById('layer');
+  host.innerHTML = `<div class="jc ${S.script === 'tel' ? 'tel' : ''}" id="jc">
+    <div class="jc-top"><button class="jc-back" data-act="jp-close"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+      <span class="jc-pill">${st} day streak</span></div>
+    <div class="jc-body">
+      <div class="jc-name">${esc(info.name)}</div><div class="jc-sub">${esc(info.sub)}${info.sub ? ' · ' : ''}Mala ${Math.min(c + (done ? 0 : 1), target)} of ${target} today</div>
+      ${info.text ? `<div class="jc-mantra">${info.text}</div>` : ''}
+      ${grahas}
+      <div class="jc-sizes" role="group" aria-label="Beads in one mala">${MALA_SIZES.map((x) => `<button class="${x === size ? 'on' : ''}" data-act="jp-size" data-id="${x}">${x}</button>`).join('')}</div>
+      <button class="jc-ring ${done ? 'done' : ''}" id="jc-ring" aria-label="Count one">
+        <svg width="240" height="240" viewBox="0 0 240 240"><circle cx="120" cy="120" r="107" class="bg"/>${beads}</svg>
+        <div class="jc-c"><div class="jc-n ${pop ? 'pop' : ''}">${done ? '✓' : n}</div><div class="jc-of">${done ? 'Done for today' : `of ${size}`}</div>
+        <div class="jc-hint">${done ? `${target} ${target === 1 ? 'mala' : 'malas'} complete 🙏` : n ? `${size - n} to complete this mala` : 'Tap the circle to count'}</div></div></button>
+    </div>
+    <div class="jc-foot"><button class="jc-ghost" data-act="jp-undo" ${!n && !c ? 'disabled' : ''}>Undo</button>
+      <button class="jc-main ${done ? 'off' : ''}" data-act="jp-fill" ${done ? 'disabled' : ''}>${done ? 'Done for today' : `Mark ${size} done`}</button></div></div>`;
+  const ring = document.getElementById('jc-ring');
+  ring.addEventListener('pointerdown', (e) => { e.preventDefault(); japaTap(); });
+  ring.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); japaTap(); } });
+}
+function japaFlash(text) { const h = document.getElementById('jc'); if (!h) return; const f = document.createElement('div'); f.className = 'jc-flash'; f.textContent = text; h.appendChild(f); setTimeout(() => f.remove(), 2200); }
+function malaDone(s) {
+  const c = logOf(s.id, today()) + 1;
+  setBeads(s.id, 0); tap(s.id, 1);
+  if (navigator.vibrate) navigator.vibrate([40, 70, 40, 70, 120]);
+  paintJapa();
+  if (c < s.daily_target) japaFlash(s.kind === 'navagraha_japa' ? `${NAVA_JAPA[(c - 1) % 9][1]} complete · next ${NAVA_JAPA[c % 9][1]}` : `Mala ${c} of ${s.daily_target} complete`);
+}
+function japaTap() {
+  const s = S.data.sadhanas.find((x) => x.id === S.japa); if (!s || logOf(s.id, today()) >= s.daily_target) return;
+  const n = beadsOf(s.id) + 1;
+  if (n >= malaOf(s)) return malaDone(s);
+  setBeads(s.id, n); if (navigator.vibrate) navigator.vibrate(8); paintJapa(true);
+}
+function japaUndo() {
+  const s = S.data.sadhanas.find((x) => x.id === S.japa); if (!s) return;
+  const n = beadsOf(s.id), c = logOf(s.id, today());
+  if (n > 0 && c < s.daily_target) setBeads(s.id, n - 1);
+  else if (c > 0) { tap(s.id, -1); setBeads(s.id, c > s.daily_target ? 0 : malaOf(s) - 1); }
+  paintJapa();
+}
+function japaFill() { const s = S.data.sadhanas.find((x) => x.id === S.japa); if (s && logOf(s.id, today()) < s.daily_target) malaDone(s); }
+function japaSize(n) {
+  const s = S.data.sadhanas.find((x) => x.id === S.japa); if (!s || n === malaOf(s)) return;
+  const b = beadsOf(s.id); updateSadhana(s, { mala_size: n });
+  // beads already counted carry over: full rounds at the new size become completed malas
+  const room = Math.max(0, s.daily_target - logOf(s.id, today())), full = Math.min(room, Math.floor(b / n));
+  setBeads(s.id, full >= room && room ? 0 : b - full * n);
+  if (full) tap(s.id, full);
+  paintJapa();
+  if (full) japaFlash(`${b} counted · ${full} ${full === 1 ? 'mala' : 'malas'} of ${n} complete`);
 }
 function openReader(id, atStart) {
   S.reader = id; const s = S.data.sadhanas.find((x) => x.id === id);
@@ -2211,6 +2308,12 @@ document.addEventListener('click', async (e) => {
   switch (act) {
     case 'tab': if (S.tab !== id) { S.tab = id; S.enter = true; } render(); scrollTo(0, 0); break;
     case 'inc': tap(id, 1); break;
+    case 'msize': readForm(); S.form.mala = +id; rerenderSheet(); break;
+    case 'japa': openJapa(id); break;
+    case 'jp-close': closeJapa(); break;
+    case 'jp-undo': japaUndo(); break;
+    case 'jp-fill': japaFill(); break;
+    case 'jp-size': japaSize(+id); break;
     case 'dec': tap(id, -1); break;
     case 'fill': { const s = sd(); tap(id, s.daily_target - logOf(id, today())); break; }
     case 'read': openReader(id); break;

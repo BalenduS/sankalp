@@ -162,11 +162,14 @@
     closeSheet(); openCounter();
   }
   const cSession = () => D().sessions.find((s) => s.id === J.counter.id);
+  // beads in one round on screen: 9, 27, 108 or 1008 (totals and stats still count every repetition)
+  const SIZES = [9, 27, 108, 1008];
+  const rsize = () => { const n = +LS.get('jaapSize', 108); return SIZES.includes(n) ? n : 108; };
   function beads() {
-    let h = '';
-    for (let i = 0; i < 108; i++) {
-      const a = ((i + 0.5) / 108) * 2 * Math.PI - Math.PI / 2;
-      h += `<circle class="bead" cx="${(100 + 92 * Math.cos(a)).toFixed(2)}" cy="${(100 + 92 * Math.sin(a)).toFixed(2)}" r="2.35"/>`;
+    let h = ''; const B = Math.min(rsize(), 108), r = B <= 27 ? 5 : 2.35;
+    for (let i = 0; i < B; i++) {
+      const a = ((i + 0.5) / B) * 2 * Math.PI - Math.PI / 2;
+      h += `<circle class="bead" cx="${(100 + 92 * Math.cos(a)).toFixed(2)}" cy="${(100 + 92 * Math.sin(a)).toFixed(2)}" r="${r}"/>`;
     }
     return `<svg viewBox="0 0 200 200" aria-hidden="true">${h}<circle class="meru" cx="100" cy="3.6" r="2.9"/></svg>`;
   }
@@ -177,8 +180,9 @@
         <div class="mid"><div class="a" id="jp-ca"></div><div class="b" id="jp-cb"></div></div>
         <button class="jp-fin" data-jact="c-finish">✓ Finish</button></header>
       <div class="stage"><div class="name">${esc(mname(s.mantra_id))}</div><div class="sub" id="jp-sub"></div>
+        <div class="jp-sizes" role="group" aria-label="Beads in one mala">${SIZES.map((n) => `<button class="${n === rsize() ? 'on' : ''}" data-jact="c-size" data-id="${n}">${n}</button>`).join('')}</div>
         <div class="jp-mala" id="jp-mala" role="button" aria-label="Count one repetition">${beads()}
-          <div class="disc"><div class="lbl">Bead</div><div class="num" id="jp-num">0</div><div class="of">of 108</div><div class="hint" id="jp-hint">Tap to count</div></div></div></div>
+          <div class="disc"><div class="lbl">Bead</div><div class="num" id="jp-num">0</div><div class="of" id="jp-of">of ${rsize()}</div><div class="hint" id="jp-hint">Tap to count</div></div></div></div>
       <footer><span class="jp-chip" id="jp-sync"></span><button class="jp-undo" data-jact="c-undo" id="jp-undo">Undo</button><span class="jp-chip" id="jp-goal"></span></footer></div>`;
     const el = document.getElementById('jp-mala');
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(1); });
@@ -190,14 +194,15 @@
   function paintCounter(pop) {
     if (!J.counter || !document.getElementById('jp-counter')) return;
     const s = cSession(), t = C.sessionTotals(s, D().events), td = today();
-    const pos = t.count > 0 && t.count % 108 === 0 ? 108 : t.count % 108;
+    const M = rsize(), B = J.beadEls.length;
+    const pos = t.count > 0 && t.count % M === 0 ? M : t.count % M, lit = Math.floor((pos / M) * B);
     const n = document.getElementById('jp-num'); n.textContent = pos;
     if (pop) { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
-    J.beadEls.forEach((b, i) => { b.setAttribute('class', 'bead' + (i < pos ? (i === pos - 1 ? ' on cur' : ' on') : '')); });
-    document.getElementById('jp-mala').classList.toggle('full', pos === 108);
+    J.beadEls.forEach((b, i) => { b.setAttribute('class', 'bead' + (i < lit ? (i === lit - 1 ? ' on cur' : ' on') : '')); });
+    document.getElementById('jp-mala').classList.toggle('full', pos === M);
     document.getElementById('jp-ca').textContent = t.count ? `${plural(t.count, 'repetition')}` : 'Your Jaap';
-    document.getElementById('jp-cb').textContent = t.count ? `${plural(t.malas, 'mala')} this session${t.seconds >= 60 ? ' · ' + dur(t.seconds) : ''}` : 'Take a slow, deep breath';
-    document.getElementById('jp-hint').textContent = t.count ? (pos === 108 ? 'Mala complete' : `${108 - pos} to complete this mala`) : 'Tap to count';
+    document.getElementById('jp-cb').textContent = t.count ? `${plural(Math.floor(t.count / M), 'mala')} of ${M} this session${t.seconds >= 60 ? ' · ' + dur(t.seconds) : ''}` : 'Take a slow, deep breath';
+    document.getElementById('jp-hint').textContent = t.count ? (pos === M ? 'Mala complete' : `${M - pos} to complete this mala`) : 'Tap to count';
     document.getElementById('jp-undo').disabled = !t.count;
     const day = idx().get(td), reps = C.repsOfDay(day, s.mantra_id);
     document.getElementById('jp-sub').textContent = t.count ? `Today · ${plural(reps, 'repetition')} of ${mname(s.mantra_id)}` : 'Tap the mala once for each naam you chant.';
@@ -222,9 +227,9 @@
     J.counter.dirtyDates.add(b.local_date); J.dirty = true; J.days = null;
     LS.set('jaapLive', { session: s, buckets: eventsOf(s.id) });
     const total = C.sessionTotals(s, d.events).count;
-    if (delta > 0 && total % 108 === 0) {
+    if (delta > 0 && total % rsize() === 0) {
       if (navigator.vibrate) navigator.vibrate([40, 70, 40, 70, 120]);
-      flash(`${plural(total / 108, 'mala')} complete`);
+      flash(`${plural(total / rsize(), 'mala')} of ${rsize()} complete`);
     } else if (navigator.vibrate) navigator.vibrate(delta > 0 ? 12 : [6, 40, 6]);
     paintCounter(delta > 0);
     if (!J.timer) J.timer = setTimeout(commitLive, 1500);
@@ -723,6 +728,7 @@
       case 'c-min': commitLive(); leaveCounter(); render(); break;
       case 'c-finish': finishCounter(); break;
       case 'c-undo': tap(-1); break;
+      case 'c-size': LS.set('jaapSize', +id); { const keep = J.counter; leaveCounter(); J.counter = keep; openCounter(); } break;
       case 'finish-quiet': finishSession(id, true); reconcileMilestones(false); render(); toast('Session finished'); break;
       case 'add-mantra': mantraPicker(); break;
       case 'preset': J.form.sel.has(id) ? J.form.sel.delete(id) : J.form.sel.add(id); drawPresets(); break;
