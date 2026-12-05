@@ -2,15 +2,16 @@
    Morning Light (default): light ground, deep teal, marigold touches, Outfit.
    Diya Night (Settings → Appearance): dark ground, marigold accent.
    html[data-theme] is set before first paint by the script in index.html <head>. */
-html,html[data-theme]{--font:Outfit,system-ui,sans-serif;--serif:Outfit,system-ui,sans-serif;--devfont:"Noto Serif Devanagari","Noto Serif Telugu",serif}
+html,html[data-theme]{--font:Figtree,Outfit,system-ui,sans-serif;--serif:Figtree,Outfit,system-ui,sans-serif;--devfont:"Noto Serif Devanagari","Noto Serif Telugu",serif}
 html,html[data-theme="day"]{
-  --bg:#F3F4F0; --card:#FFFFFF; --ink:#12201F; --muted:#61706E; --line:#E2E6E1; --line2:#EDF0EC; --paper:#FBFAF6;
-  --accent:#0F5E59; --accentSoft:#E1EFEC; --onAccent:#FFFFFF; --mari:#C77F12; --mariSoft:#FBF0DC; --kum:#C2412D;
-  --ok:#0F5E59; --okSoft:#E1EFEC; --miss:#C2412D; --missSoft:#F8E6E2; --tick:#C9D2CD;
-  --saffron:var(--accent); --saffron2:#4E9A92; --deep:#0F5E59; --soft:#E1EFEC;
-  --gold:#0F5E59; --gold2:#7FB5AE; --goldSoft:#E1EFEC; --goldDeep:#0B4A46;
-  --h0:#EEF1EC; --h1:#CFE3DE; --h2:#93C3BB; --h3:#4E9A92; --h4:#0F5E59;
-  --shadow:0 1px 2px rgba(18,32,31,.04),0 8px 22px rgba(18,32,31,.06);
+  --bg:#F5F5F5; --card:#FFFFFF; --ink:#303030; --muted:#626F86; --line:#E5E7EB; --line2:#F0F0F0; --paper:#FFFFFF;
+  --accent:#15956E; --accentSoft:#D8F5E9; --onAccent:#FFFFFF; --mari:#B7791F; --mariSoft:#FFF1D6; --kum:#DE350B;
+  --ok:#15956E; --okSoft:#D8F5E9; --miss:#DE350B; --missSoft:#FBE7E1; --tick:#8A8A8A;
+  --saffron:var(--accent); --saffron2:#4FB592; --deep:#052F2F; --soft:#D8F5E9;
+  --gold:#15956E; --gold2:#7FCDB2; --goldSoft:#D8F5E9; --goldDeep:#0C7C5A;
+  --h0:#EEEEEE; --h1:#C5EBDC; --h2:#86D2B5; --h3:#3FAE87; --h4:#15956E;
+  --teal:#052F2F; --amber:#FFB93E; --head:#052F2F;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
   color-scheme:light;
 }
 html[data-theme="night"]{
@@ -21,6 +22,7 @@ html[data-theme="night"]{
   --gold:#F4A23B; --gold2:#C98426; --goldSoft:#2B2216; --goldDeep:#F7BE6E;
   --h0:#1D202B; --h1:#3A2E1A; --h2:#7A5A26; --h3:#B97F2E; --h4:#F4A23B;
   --shadow:0 1px 2px rgba(0,0,0,.35);
+  --teal:#181B25; --amber:#F4A23B; --head:#EEF0F6;
   color-scheme:dark;
 }
 html,body{font-family:var(--font)}
@@ -206,6 +208,96 @@ html[data-theme="day"] .gv-end{color:#B4711B}
 .themes button{border:1px solid var(--line);border-radius:16px;padding:8px;background:var(--card);text-align:center;font-size:13px;font-weight:600;color:var(--ink)}
 .themes button.on{border:2px solid var(--accent);padding:7px}
 .themes .sw2{display:block;height:46px;border-radius:10px;margin-bottom:6px;position:relative;overflow:hidden}
-.themes .sw2.day{background:#F3F4F0}.themes .sw2.day::after{content:"";position:absolute;left:8px;right:8px;top:10px;height:9px;border-radius:5px;background:#0F5E59;box-shadow:0 15px 0 -2px #FFFFFF}
+.themes .sw2.day{background:#F5F5F5}.themes .sw2.day::after{content:"";position:absolute;left:8px;right:8px;top:10px;height:9px;border-radius:5px;background:#052F2F;box-shadow:0 15px 0 -2px #15956E}
 .themes .sw2.night{background:#0F1118}.themes .sw2.night::after{content:"";position:absolute;left:8px;right:8px;top:10px;height:9px;border-radius:5px;background:#F4A23B;box-shadow:0 15px 0 -2px #181B25}
-.themes .sw2.auto{background:linear-gradient(135deg,#F3F4F0 50%,#0F1118 50%)}
+.themes .sw2.auto{background:linear-gradient(135deg,#F5F5F5 50%,#0F1118 50%)}
+
+/* ================= Sādhana look (matches sadhanaapp.balendu.me) ================= */
+.top{align-items:center}
+.top h1{font-size:24px;font-weight:700;color:var(--head);letter-spacing:-.4px}
+.top .sub{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.top .sync{font-size:11.5px;display:inline-flex;align-items:center;gap:4px;color:var(--muted);margin:0;padding:0;background:none;border:0}
+.dstreak{flex:none;display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:13px;color:var(--muted);white-space:nowrap}
+.dstreak svg{width:16px;height:16px}
+.dstreak b{color:var(--head);font-weight:700;font-size:15px}
+.bell{width:40px;height:40px;background:var(--card);border:1px solid var(--line)}
+h2{color:var(--head);font-weight:700}
+.card,.glist,.banner,.tile2,.week div{border-radius:12px;box-shadow:var(--shadow)}
+html[data-theme="night"] .card,html[data-theme="night"] .glist{box-shadow:none}
+
+/* hero summary card */
+.hero{background:var(--teal);color:#fff;border-radius:12px;padding:16px 18px 16px;margin:8px 0 12px}
+.hero .hk{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.hero .hb{font-size:21px;font-weight:700;margin:4px 0 12px;letter-spacing:-.2px}
+.hero .hbar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.hero .hbar i{display:block;height:100%;border-radius:3px;background:#15956E;transition:width .4s ease}
+.hero .hs{font-size:12px;color:rgba(255,255,255,.55);margin-top:10px}
+.hero .hq{font-size:13px;font-style:italic;color:#FFB93E;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+html[data-theme="night"] .hero{border:1px solid var(--line)}
+html[data-theme="night"] .hero .hbar i{background:var(--accent)}
+
+/* week strip */
+.week{gap:6px}
+.week div{padding:8px 0 9px;box-shadow:none;border:1px solid var(--line)}
+.week b{color:var(--head)}
+.week .now{background:var(--teal);border-color:var(--teal);color:#fff}
+.week .now b{color:#fff}
+.week i.part{background:var(--amber);opacity:1}
+.week .now i.done{background:#15956E}.week .now i.part{background:var(--amber)}
+
+/* practice group cards */
+.pgroup{background:var(--card);border-radius:12px;box-shadow:var(--shadow);margin:14px 0 0;overflow:hidden}
+html[data-theme="night"] .pgroup{border:1px solid var(--line);box-shadow:none}
+.pgroup .ghead{margin:0;padding:12px 14px 11px;border-bottom:1px solid var(--line2);align-items:center}
+.pgroup .ghead b{font-size:13px;font-weight:700;color:var(--head)}
+.pgroup .ghead span{font-size:12px}
+.pgroup .glist{background:none;border-radius:0;box-shadow:none;padding:0;border:0}
+html[data-theme="night"] .pgroup .glist{border:0}
+.pgroup .srow{padding:0 14px;border-bottom:1px solid var(--line2)}
+.pgroup .srow:last-child{border-bottom:0}
+.pgroup .srow-top{padding:11px 0;gap:11px}
+.tick{width:28px;height:28px;border:1.5px solid var(--tick)}
+.tick svg{width:14px;height:14px}
+.tick.done{background:var(--accent);border-color:var(--accent)}
+.tick.multi{width:30px;height:30px;font-size:11px}
+.tick.multi svg.r{width:30px;height:30px}
+.srow-n{font-size:14.5px;font-weight:600;color:var(--ink)}
+.srow-m{font-size:11.5px}
+.srow-read{min-height:32px;padding:0 12px;font-size:13px;border-radius:8px;background:var(--accentSoft);color:var(--accent)}
+.scol{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:64px}
+.stag{font-size:11px;font-weight:600;border-radius:12px;padding:3px 9px;background:#EEEEEE;color:#626F86;white-space:nowrap}
+.stag.done{background:#D8F5E9;color:#0C5132}
+.stag.part,.stag.soon{background:#FFB93E;color:#052F2F}
+html[data-theme="night"] .stag{background:var(--line2);color:var(--muted)}
+html[data-theme="night"] .stag.done{background:var(--okSoft);color:var(--ok)}
+.sbar{display:block;width:64px;height:4px;border-radius:2px;background:#F0F0F0;overflow:hidden}
+.sbar i{display:block;height:100%;background:#8A8A8A;border-radius:2px}
+.sbar.part i{background:#FFB93E}.sbar.done i{background:#15956E}
+html[data-theme="night"] .sbar{background:var(--line)}
+
+/* bottom tab bar: flat, full width */
+nav.tabs{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:var(--card);padding-bottom:max(var(--safeB),8px)}
+html[data-theme="night"] nav.tabs{border:0;border-top:1px solid var(--line)}
+nav.tabs button{font-weight:600;font-size:11.5px;color:#626F86;padding:10px 0 6px}
+nav.tabs button.on{color:var(--accent)}
+html[data-theme="night"] nav.tabs button{color:var(--muted)}
+html[data-theme="night"] nav.tabs button.on{color:var(--accent)}
+.fab{border-radius:16px;bottom:calc(var(--safeB) + 84px);width:56px;height:56px}
+.wrap{padding-bottom:calc(var(--safeB) + 104px)}
+
+/* buttons, chips, sheets */
+.btn{border-radius:8px}
+.btn.primary{background:var(--accent)}
+.chip,.kopt,.ptile,.order,.fchips button{border-radius:12px}
+.chip.on,.kopt.on,.ptile.on{border-color:var(--accent)}
+.fchips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.stepfoot .btn{border-radius:12px}
+.sheet h3{font-weight:700;color:var(--head)}
+.iconbtn{border:1px solid var(--line)}
+.top .tt{flex:1;min-width:0}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{white-space:nowrap;flex-wrap:nowrap}
+.top .tt{overflow:hidden}
+.top .sync{font-size:0;gap:0}
+html[data-theme="night"] .stag.part,html[data-theme="night"] .stag.soon{background:var(--amber);color:#1A1205}
+html[data-theme="day"] .rcard:not(.v) .ctext,html[data-theme="day"] .doha,html[data-theme="day"] .rcard .opener,html[data-theme="day"] .reader:not(.is-cards) .opener{color:#052F2F}
