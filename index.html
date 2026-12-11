@@ -970,7 +970,7 @@ function addMonths(iso, m) {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 }
 const monthDays = (start, m) => diff(start, addMonths(start, m));
-const formDays = (f, start = f.start) => f.months && start ? monthDays(start, f.months) : Math.round(+f.days);
+const formDays = (f, start = f.start) => f.months && start && !f.weekdays ? monthDays(start, f.months) : Math.round(+f.days);
 const deityOf = (k) => DEITY[(KINDS[k] || {}).deity] || DEITY.hanuman;
 
 // ------------------------------------------------------------------ storage + state
@@ -1023,18 +1023,38 @@ function targetOn(s, date) {
 }
 const logOf = (sid, date) => S.data.logs.find((l) => l.sadhana_id === sid && l.log_date === date)?.count || 0;
 const exc = (s) => s.excused_dates || [];
-const span = (s) => s.total_days + exc(s).length;
+// Weekly sankalps: s.weekdays lists the weekdays it is kept on (0 = Sunday); every other day is an off day.
+// total_days then counts sittings, not calendar days.
+const wkOf = (s) => (s.weekdays && s.weekdays.length ? s.weekdays : null);
+const dowOf = (d) => new Date(d + 'T00:00').getDay();
+const offDay = (s, d) => { const w = wkOf(s); return !!w && !w.includes(dowOf(d)); };
+const SPAN = new Map();
+function span(s) {
+  const need = s.total_days + exc(s).length, w = wkOf(s);
+  if (!w) return need;
+  const key = `${s.start_date}|${need}|${w.join('')}`;
+  if (SPAN.has(key)) return SPAN.get(key);
+  let n = 0, i = 0;
+  for (; n < need && i < 8000; i++) if (w.includes(dowOf(addDays(s.start_date, i)))) n++;
+  SPAN.set(key, i); return i;
+}
 const endDate = (s) => addDays(s.start_date, span(s) - 1);
+// first day on or after d that a sankalp is kept on
+function nextOn(s, d) { let x = d; for (let i = 0; i < 7 && offDay(s, x); i++) x = addDays(x, 1); return x; }
 function dayNo(s, date) {
   const k = diff(s.start_date, date);
-  if (k < 0 || k >= span(s) || exc(s).includes(date)) return null;
-  return k + 1 - exc(s).filter((d) => d < date).length;
+  if (k < 0 || k >= span(s) || exc(s).includes(date) || offDay(s, date)) return null;
+  let n = k + 1;
+  if (wkOf(s)) { n = 0; for (let i = 0; i <= k; i++) if (!offDay(s, addDays(s.start_date, i))) n++; }
+  return n - exc(s).filter((d) => d < date).length;
 }
+const weekdayNames = (w) => w.map((x) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x]).join(', ');
 function dayStates(s) {
   const t = today(), out = [];
   for (let i = 0; i < span(s); i++) {
     const d = addDays(s.start_date, i); let st;
     if (exc(s).includes(d)) st = 'excused';
+    else if (offDay(s, d)) st = 'off';
     else {
       const c = logOf(s.id, d);
       if (c >= targetOn(s, d)) st = 'done';
@@ -1049,6 +1069,7 @@ function dayStates(s) {
 const missedDates = (s) => s.status !== 'active' ? [] : dayStates(s).filter((x) => x.st === 'missed' || x.st === 'partial').map((x) => x.d);
 const doneCount = (s) => dayStates(s).filter((x) => x.st === 'done').length;
 const isRunning = (s, t = today()) => s.status === 'active' && diff(s.start_date, t) >= 0 && diff(s.start_date, t) < span(s);
+const isDue = (s, t = today()) => isRunning(s, t) && !offDay(s, t);
 const isUpcoming = (s, t = today()) => s.status === 'active' && diff(s.start_date, t) < 0;
 
 // ------------------------------------------------------------------ sync
@@ -1189,9 +1210,9 @@ function completeSadhana(s) {
 // A strict sankalp starts again from Day 1 when a day is missed.
 function restartSadhana(s, missedOn) {
   const t = today(), now = new Date().toISOString();
-  const carry = logOf(s.id, t);
+  const st = nextOn(s, t), carry = st === t ? logOf(s.id, t) : 0;
   updateSadhana(s, { status: 'broken' });
-  const n = { ...s, id: uid(), start_date: t, excused_dates: [], target_history: [], status: 'active', completed_at: null,
+  const n = { ...s, id: uid(), start_date: st, excused_dates: [], target_history: [], status: 'active', completed_at: null,
     last_reminded_on: null, last_nudged_on: null, restarted_from: s.id, created_at: now, updated_at: now };
   S.data.sadhanas.push(n); save();
   queue({ t: 'upsert', table: 'sk_sadhanas', row: n, key: 'sd:' + n.id });
@@ -1270,7 +1291,7 @@ function animateRings() {
 }
 // consecutive completed days up to today (or yesterday, if today isn't done yet)
 function streakOf(s) {
-  const st = dayStates(s).filter((x) => x.st !== 'excused' && x.st !== 'future');
+  const st = dayStates(s).filter((x) => x.st !== 'excused' && x.st !== 'future' && x.st !== 'off');
   let i = st.length - 1, n = 0;
   if (i >= 0 && st[i].st !== 'done') i--;
   for (; i >= 0 && st[i].st === 'done'; i--) n++;
@@ -1340,7 +1361,7 @@ function dayStreak() {
   let n = 0;
   for (let i = 0; i < 400; i++) {
     const d = addDays(t, -i);
-    const on = mine.filter((s) => diff(s.start_date, d) >= 0 && diff(s.start_date, d) < span(s) && !exc(s).includes(d));
+    const on = mine.filter((s) => diff(s.start_date, d) >= 0 && diff(s.start_date, d) < span(s) && !exc(s).includes(d) && !offDay(s, d));
     if (!on.length) { if (i === 0) continue; break; }
     const all = on.every((s) => logOf(s.id, d) >= targetOn(s, d));
     if (!all) { if (i === 0) continue; break; }
@@ -1403,8 +1424,8 @@ function notices() {
 function viewToday() {
   const t = today();
   const mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
-  const running = mine.filter((s) => isRunning(s, t));
-  const upcoming = mine.filter((s) => isUpcoming(s, t));
+  const running = mine.filter((s) => isDue(s, t));
+  const upcoming = mine.filter((s) => isUpcoming(s, t) || (isRunning(s, t) && offDay(s, t)));
   let html = '';
   if (!standalone() && !LS.get('installDismissed', false)) {
     html += `<div class="banner"><b>📲 Install Sankalp</b>Put it on your home screen — opens full screen and is needed for reminders on iPhone.
@@ -1434,10 +1455,12 @@ function viewToday() {
       <div class="glist">${ss.map((s) => todayRow(s, t)).join('')}</div></div>`;
   });
   if (upcoming.length) {
-    html += `<div class="pgroup"><div class="ghead"><b>Starting soon</b></div><div class="glist">${upcoming.map((s) => {
-      const n = diff(t, s.start_date);
+    html += `<div class="pgroup"><div class="ghead"><b>${upcoming.some((s) => isRunning(s, t)) ? 'Coming up' : 'Starting soon'}</b></div><div class="glist">${upcoming.map((s) => {
+      const on = isRunning(s, t), at = on ? nextOn(s, t) : s.start_date, n = diff(t, at);
+      const meta = on ? `Next ${fmt(at, { weekday: 'short', day: 'numeric', month: 'short' })} · ${doneCount(s)} of ${s.total_days} done`
+        : `Begins ${fmt(s.start_date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${wkOf(s) ? `${s.total_days} times · every ${weekdayNames(wkOf(s))}` : `${s.total_days} days`}`;
       return `<div class="srow"><div class="srow-top"><span class="tick" aria-hidden="true"></span>
-        <div class="srow-t" data-act="edit" data-id="${s.id}"><div class="srow-n">${esc(s.title)}</div><div class="srow-m">Begins ${fmt(s.start_date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${s.total_days} days</div></div>
+        <div class="srow-t" data-act="edit" data-id="${s.id}"><div class="srow-n">${esc(s.title)}</div><div class="srow-m">${meta}</div></div>
         <span class="stag ${n === 1 ? 'soon' : ''}">${n === 1 ? 'Tomorrow' : 'In ' + n + ' days'}</span></div></div>`; }).join('')}</div></div>`;
   }
   html += Jaap.homeCard();
@@ -1449,7 +1472,7 @@ function viewToday() {
       <div class="actions"><button class="btn sm primary" data-act="invite">Invite</button></div>`;
   } else {
     others.forEach((m) => {
-      const ss = S.data.sadhanas.filter((s) => s.member_id === m.id && isRunning(s, t));
+      const ss = S.data.sadhanas.filter((s) => s.member_id === m.id && isDue(s, t));
       if (!ss.length) { html += `<div class="fam">${avatar(m)}<div class="t"><div class="n">${esc(m.name)}</div><div class="m">No active sadhana today</div></div></div>`; return; }
       ss.forEach((s) => {
         const c = logOf(s.id, t), done = c >= s.daily_target;
@@ -1482,7 +1505,7 @@ function seriesStrip(s) {
 function weekStrip(mine, t) {
   let html = '<div class="week">';
   for (let i = -6; i <= 0; i++) {
-    const d = addDays(t, i), on = mine.filter((s) => s.status !== 'queued' && diff(s.start_date, d) >= 0 && diff(s.start_date, d) < span(s) && !exc(s).includes(d));
+    const d = addDays(t, i), on = mine.filter((s) => s.status !== 'queued' && diff(s.start_date, d) >= 0 && diff(s.start_date, d) < span(s) && !exc(s).includes(d) && !offDay(s, d));
     const dn = on.filter((s) => logOf(s.id, d) >= targetOn(s, d)).length;
     const st = !on.length ? '' : dn === on.length ? 'done' : dn ? 'part' : d < t ? 'miss' : '';
     const dt = new Date(d + 'T00:00');
@@ -1558,7 +1581,8 @@ function statusText(s) {
   if (s.status === 'stopped') return `Stopped · ${doneCount(s)} of ${s.total_days} days`;
   if (s.status === 'queued') return `Stage ${s.series_order} · from ${fmt(s.start_date, { day: 'numeric', month: 'short' })}`;
   if (isUpcoming(s, t)) return `Begins ${fmt(s.start_date, { weekday: 'short', day: 'numeric', month: 'short' })}`;
-  return [`Day ${dayNo(s, t)} of ${s.total_days}`, partsLabel(s)].filter(Boolean).join(' · ');
+  if (offDay(s, t)) return [`Next ${fmt(nextOn(s, t), { weekday: 'short', day: 'numeric', month: 'short' })}`, `${doneCount(s)} of ${s.total_days} done`].join(' · ');
+  return [`Day ${dayNo(s, t)} of ${s.total_days}`, wkOf(s) ? `every ${weekdayNames(wkOf(s))}` : '', partsLabel(s)].filter(Boolean).join(' · ');
 }
 function calendarCard(s) {
   const t = today(), states = {}; dayStates(s).forEach((x) => { states[x.d] = x.st; });
@@ -1572,13 +1596,13 @@ function calendarCard(s) {
   const st = streakOf(s), own = s.member_id === S.me;
   return `<div class="card" style="padding:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="srow-n" style="font-weight:600;font-size:17px">${esc(s.title)}</div>
-      <span class="srow-tag">${s.status === 'active' && isRunning(s, t) ? `Day ${dayNo(s, t)} of ${s.total_days}` : esc(statusText(s).split(' · ')[0])}</span></div>
+      <span class="srow-tag">${s.status === 'active' && isDue(s, t) ? `Day ${dayNo(s, t)} of ${s.total_days}` : esc(statusText(s).split(' · ')[0])}</span></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
       <div class="srow-m">${m.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}${st >= 2 ? ` · ${st}-day streak` : ''}${partsLabel(s) ? ` · ${partsLabel(s)}` : ''}</div>
       <div class="cal-nav"><button data-act="cal" data-id="-1" aria-label="Previous month">‹</button><button data-act="cal" data-id="1" aria-label="Next month">›</button></div></div>
     <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x) => `<span>${x}</span>`).join('')}${cells}</div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Done</span><span><i style="background:var(--mariSoft);box-shadow:inset 0 0 0 1.5px var(--mari)"></i>Partly</span><span><i style="background:var(--kum)"></i>Missed</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--accent)"></i>Today</span></div>
-    ${own ? `<div class="actions"><button class="btn sm line" data-act="edit" data-id="${s.id}">Edit</button>${kindOf(s).reader && isRunning(s, t) ? `<button class="btn sm" data-act="read" data-id="${s.id}">Read</button>` : ''}</div>` : ''}
+    ${own ? `<div class="actions"><button class="btn sm line" data-act="edit" data-id="${s.id}">Edit</button>${kindOf(s).reader && isDue(s, t) ? `<button class="btn sm" data-act="read" data-id="${s.id}">Read</button>` : ''}</div>` : ''}
   </div>`;
 }
 function viewHistory() {
@@ -1803,7 +1827,7 @@ function openNew() {
   const p = KINDS.chalisa.plans[0];
   S.form = { mode: 'new', kind: 'chalisa', title: KINDS.chalisa.title, unit: 'paath', plan: 0, days: p.days, count: p.count,
     start: new Date().getDay() === 2 || new Date().getDay() === 6 ? today() : nextWeekday(2), sankalp: '',
-    reminder: '06:00', nudgeOn: true, nudge: '21:00', who: [S.me], strict: true, step: 0, texts: null, mala: 108 };
+    reminder: '06:00', nudgeOn: true, nudge: '21:00', who: [S.me], strict: true, step: 0, texts: null, mala: 108, weekdays: null };
   openSheet();
 }
 function openEdit(id) {
@@ -1828,7 +1852,8 @@ function sheetHtml() {
       <div class="lbl">Name</div><input data-f="title" value="${esc(f.title)}" maxlength="50">
       ${ek.pick ? `<div class="lbl">Grahas to read</div>${partsPicker(ek, f.texts || [])}` : ''}
       <div class="two" style="margin-top:14px"><div><label>${esc(U)}s per day</label><input data-f="count" type="number" inputmode="numeric" min="1" max="10000" value="${f.count}"></div>
-        <div><label>Total days</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div></div>
+        <div><label>${wkOf(s) ? 'Total times' : 'Total days'}</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div></div>
+      ${wkOf(s) ? `<div class="muted" style="font-size:12px;margin:6px 2px">Kept every ${weekdayNames(wkOf(s))}. Other days are off and never count as missed.</div>` : ''}
       ${(f.unit || '').trim() === 'mala' ? `<div class="lbl">Beads in one mala</div><div class="chips msize">${MALA_SIZES.map((n) => `<button class="chip ${+f.mala === n ? 'on' : ''}" data-act="msize" data-id="${n}">${n}</button>`).join('')}</div>` : ''}
       ${begun ? `<div class="muted" style="font-size:12px;margin:6px 2px">A new count applies from today. Days already completed stay completed.</div>`
         : `<div class="lbl">Start date</div><input data-f="start" type="date" value="${f.start}">`}
@@ -1841,7 +1866,8 @@ function sheetHtml() {
   }
   const k = KINDS[f.kind];
   const dt = deityOf(f.kind), t = today();
-  const starts = [[t, 'Today'], ...dt.days.map((w) => nextWeekday(w)).sort().map((d) => [d, fmt(d) + ' ★'])].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i);
+  const starts = f.weekdays && f.weekdays.length ? weeklyStarts(f.weekdays).map((d) => [d, d === t ? 'Today' : fmt(d) + (dt.days.includes(dowOf(d)) ? ' ★' : '')])
+    : [[t, 'Today'], ...dt.days.map((w) => nextWeekday(w)).sort().map((d) => [d, fmt(d) + ' ★'])].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i);
   const others = S.data.members.filter((m) => m.id !== S.me);
   const steps = ['kind', ...(k.pick ? ['parts'] : []), 'plan', 'details'];
   f.step = Math.min(f.step || 0, steps.length - 1);
@@ -1864,7 +1890,12 @@ function sheetHtml() {
         <div><label>Counted as</label><input data-f="unit" value="${esc(f.unit)}" placeholder="mala / paath" maxlength="12"></div></div>` : ''}
       <div class="lbl">Plan</div><div class="plans">
         ${k.plans.map((p, i) => `<button class="chip ${f.plan === i ? 'on' : ''}" data-act="plan" data-id="${i}">${esc(p.n)}<small>${esc(p.d)}</small></button>`).join('')}</div>
-      <div class="two" style="margin-top:10px"><div><label>${k.series ? 'Days per stage' : 'Days'}</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div>
+      ${k.series ? '' : `<div class="lbl">How often</div><div class="chips">
+        <button class="chip ${f.weekdays ? '' : 'on'}" data-act="freq" data-id="daily">Every day</button>
+        <button class="chip ${f.weekdays ? 'on' : ''}" data-act="freq" data-id="weekly">Chosen weekdays</button></div>
+      ${f.weekdays ? `<div class="chips wkd">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x, i) => `<button class="chip ${f.weekdays.includes(i) ? 'on' : ''}" data-act="wday" data-id="${i}" aria-pressed="${f.weekdays.includes(i)}">${x}</button>`).join('')}</div>
+        <div class="muted" style="font-size:12px;margin:6px 2px">Only these days count. The rest are off and never break the sankalp.</div>` : ''}`}
+      <div class="two" style="margin-top:10px"><div><label>${k.series ? 'Days per stage' : f.weekdays ? 'Times in all' : 'Days'}</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div>
         <div><label id="unitlbl">${esc((f.unit || 'times').replace(/^./, (c) => c.toUpperCase()))}s per day</label><input data-f="count" type="number" inputmode="numeric" min="1" max="10000" value="${f.count}"></div></div>
       ${(f.unit || '').trim() === 'mala' ? `<div class="lbl">Beads in one mala</div><div class="chips msize">${MALA_SIZES.map((n) => `<button class="chip ${+f.mala === n ? 'on' : ''}" data-act="msize" data-id="${n}">${n}</button>`).join('')}</div>` : ''}
       <div class="lbl">Begins</div><div class="chips">
@@ -1913,8 +1944,12 @@ function seriesPlanHtml() {
 }
 function endText() {
   const f = S.form; const d = Math.round(+f.days);
-  return f.start && d >= 1 ? `Ends ${fmt(addDays(f.start, d - 1), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}.` : '';
+  if (!(f.start && d >= 1)) return '';
+  const last = f.weekdays && f.weekdays.length ? endDate({ start_date: f.start, total_days: d, excused_dates: [], weekdays: f.weekdays }) : addDays(f.start, d - 1);
+  return `Ends ${fmt(last, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}.`;
 }
+// the next date (today included) for each chosen weekday, soonest first
+const weeklyStarts = (w) => w.map((x) => (dowOf(today()) === x ? today() : nextWeekday(x))).sort();
 function strictHtml() {
   const f = S.form;
   return `<div class="lbl">If a day is missed</div>
@@ -1946,6 +1981,9 @@ function createSadhanas() {
   if (!(count >= 1 && count <= 10000)) return toast('Count per day should be at least 1');
   if (!f.start) return toast('Pick a start date');
   if (KINDS[f.kind].pick && !(f.texts || []).length) return toast('Choose at least one graha');
+  const wk = !KINDS[f.kind].series && f.weekdays ? [...f.weekdays].sort() : null;
+  if (wk && !wk.length) return toast('Choose at least one weekday');
+  if (wk && !wk.includes(dowOf(f.start))) f.start = nextOn({ weekdays: wk }, f.start);
   const now = new Date().toISOString();
   if (KINDS[f.kind].series) {
     f.who.forEach((mid) => {
@@ -1967,7 +2005,7 @@ function createSadhanas() {
     const s = { id: uid(), family_code: S.family, member_id: mid, kind: f.kind, title, unit: (f.unit || 'times').trim(), texts: KINDS[f.kind].pick ? f.texts : null,
       daily_target: count, total_days: days, start_date: f.start, excused_dates: [], reminder_time: f.reminder || null,
       nudge_time: f.nudgeOn && f.nudge ? f.nudge : null, sankalp: f.sankalp.trim() || null, status: 'active', strict: f.strict !== false,
-      mala_size: (f.unit || '').trim() === 'mala' ? (+f.mala || 108) : null, created_at: now, updated_at: now };
+      mala_size: (f.unit || '').trim() === 'mala' ? (+f.mala || 108) : null, weekdays: wk, created_at: now, updated_at: now };
     S.data.sadhanas.push(s);
     queue({ t: 'upsert', table: 'sk_sadhanas', row: s, key: 'sd:' + s.id });
   });
@@ -2359,6 +2397,14 @@ document.addEventListener('click', async (e) => {
       if (S.form.months) S.form.days = formDays(S.form); rerenderSheet(); break; }
     case 'plan': { readForm(); const p = KINDS[S.form.kind].plans[+id]; Object.assign(S.form, { plan: +id, days: p.days || 0, months: p.months || null, count: p.count, unit: p.unit || KINDS[S.form.kind].unit });
       if (S.form.months) S.form.days = formDays(S.form); rerenderSheet(); break; }
+    case 'freq': { readForm(); const f = S.form;
+      if (id === 'daily') f.weekdays = null;
+      else { f.weekdays = deityOf(f.kind).days.slice(); f.months = null; f.days = Math.round(+f.days) || 11; f.start = weeklyStarts(f.weekdays)[0]; }
+      rerenderSheet(); break; }
+    case 'wday': { readForm(); const f = S.form, d = +id;
+      f.weekdays = f.weekdays.includes(d) ? f.weekdays.filter((x) => x !== d) : [...f.weekdays, d].sort();
+      if (f.weekdays.length && !f.weekdays.includes(dowOf(f.start))) f.start = weeklyStarts(f.weekdays)[0];
+      rerenderSheet(); break; }
     case 'start': readForm(); S.form.start = id; if (S.form.months) S.form.days = formDays(S.form); rerenderSheet(); break;
     case 'who': { readForm(); const w = S.form.who; S.form.who = w.includes(id) ? (w.length > 1 ? w.filter((x) => x !== id) : w) : [...w, id]; rerenderSheet(); break; }
     case 'nudge-toggle': readForm(); S.form.nudgeOn = !S.form.nudgeOn; rerenderSheet(); break;
@@ -2389,8 +2435,9 @@ document.addEventListener('click', async (e) => {
       if (!confirm(`Restart ${s.title} from Day 1 today?`)) break;
       updateSadhana(s, { status: 'broken' });
       const now = new Date().toISOString();
-      const n = { ...s, id: uid(), start_date: today(), excused_dates: [], status: 'active', completed_at: null, last_reminded_on: null, last_nudged_on: null, created_at: now, updated_at: now };
-      S.data.sadhanas.push(n); save(); queue({ t: 'upsert', table: 'sk_sadhanas', row: n, key: 'sd:' + n.id }); reflowSeries(n.series_id); render(); toast(`Day 1 begins today. ${jaiOf(n)} 🙏`); break; }
+      const st = nextOn(s, today());
+      const n = { ...s, id: uid(), start_date: st, excused_dates: [], status: 'active', completed_at: null, last_reminded_on: null, last_nudged_on: null, created_at: now, updated_at: now };
+      S.data.sadhanas.push(n); save(); queue({ t: 'upsert', table: 'sk_sadhanas', row: n, key: 'sd:' + n.id }); reflowSeries(n.series_id); render(); toast(st === today() ? `Day 1 begins today. ${jaiOf(n)} 🙏` : `Day 1 is ${fmt(st)}. ${jaiOf(n)} 🙏`); break; }
     case 'push': enablePush(); break;
     case 'push-off': disablePush(); break;
     case 'push-later': LS.set('pushDismissed', true); render(); break;
