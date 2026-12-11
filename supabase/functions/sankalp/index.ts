@@ -83,6 +83,16 @@ function localNow(tz: string) {
 const jaiOf = (kind: string) => ({ saptashloki: "Jai Mata Di!", ganesha: "Jai Ganesha!", vishnu: "Om Namo Narayanaya!", custom: "🙏" } as Record<string, string>)[kind] || "Jai Shri Ram!";
 const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
+const plusDays = (a: string, n: number) => new Date(Date.parse(a + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const dowOf = (d: string) => new Date(d + "T00:00:00Z").getUTCDay();
+// Weekly sankalps (weekdays set) are kept only on those weekdays; total_days counts sittings.
+function spanOf(s: { start_date: string; total_days: number; weekdays?: number[] | null }, excused: string[]) {
+  const need = s.total_days + excused.length, w = s.weekdays?.length ? s.weekdays : null;
+  if (!w) return need;
+  let n = 0, i = 0;
+  for (; n < need && i < 8000; i++) if (w.includes(dowOf(plusDays(s.start_date, i)))) n++;
+  return i;
+}
 
 async function tick() {
   const { data: rows } = await db
@@ -95,10 +105,14 @@ async function tick() {
     const tz = s.sk_members.tz || "Asia/Kolkata";
     const now = localNow(tz);
     const excused: string[] = s.excused_dates ?? [];
+    const w: number[] | null = s.weekdays?.length ? s.weekdays : null;
+    const off = (d: string) => !!w && !w.includes(dowOf(d));
     const span = dayDiff(s.start_date, now.date);
-    if (span < 0 || span >= s.total_days + excused.length) continue;
-    if (excused.includes(now.date)) continue;
-    const day = span + 1 - excused.filter((d) => d < now.date).length;
+    if (span < 0 || span >= spanOf(s, excused)) continue;
+    if (excused.includes(now.date) || off(now.date)) continue;
+    let on = span + 1;
+    if (w) { on = 0; for (let i = 0; i <= span; i++) if (!off(plusDays(s.start_date, i))) on++; }
+    const day = on - excused.filter((d) => d < now.date).length;
 
     const { data: logs } = await db.from("sk_logs").select("log_date,count").eq("sadhana_id", s.id).gte("log_date", s.start_date).lte("log_date", now.date);
     const byDate = new Map((logs ?? []).map((l) => [l.log_date, l.count]));
@@ -110,8 +124,8 @@ async function tick() {
     if (s.strict !== false) {
       const hist: { until: string; target: number }[] = s.target_history ?? [];
       for (let i = 0; i < span; i++) {
-        const d = new Date(Date.parse(s.start_date + "T00:00:00Z") + i * 86400000).toISOString().slice(0, 10);
-        if (excused.includes(d)) continue;
+        const d = plusDays(s.start_date, i);
+        if (excused.includes(d) || off(d)) continue;
         let target = s.daily_target;
         for (let k = hist.length - 1; k >= 0; k--) { if (d < hist[k].until) target = hist[k].target; else break; }
         if ((byDate.get(d) ?? 0) < target) { broken = true; break; }
