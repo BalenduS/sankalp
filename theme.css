@@ -354,3 +354,43 @@ html[data-theme="day"] .rcard:not(.v) .ctext,html[data-theme="day"] .doha,html[d
 .jp-sizes{display:flex;background:rgba(255,255,255,.08);border-radius:8px;padding:3px;margin-top:12px;gap:2px}
 .jp-sizes button{border:0;background:transparent;color:rgba(255,255,255,.7);font-weight:600;font-size:13.5px;padding:7px 15px;border-radius:6px;font-family:inherit}
 .jp-sizes button.on{background:#fff;color:#052F2F}
+
+/* ---- Book reader: paper pages with a page-curl turn ---- */
+.reader.is-book{background:#E9E8E4}
+html[data-theme="night"] .reader.is-book{background:#0B0D13}
+.reader.is-book header{background:transparent}
+.bookwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px 10px;overflow:hidden;touch-action:none}
+#book{margin:0 auto}
+.bpage{background:#F7F6F2;color:#1F1B16;border-radius:4px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+html[data-theme="night"] .bpage{background:#1A1D27;color:#E8E6E1}
+.bpage-in{position:absolute;inset:0;padding:26px 22px 34px;overflow:hidden;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;line-height:1.75}
+.bmeas{position:absolute!important;visibility:hidden;left:-9999px;top:0}
+.bmeas .bpage-in{position:absolute;inset:0}
+.reader.is-book .bpage .verse{display:block;text-align:center;margin:0 0 1.05em;padding:0;border:0;background:none}
+.reader.is-book .bpage .verse .no{display:none}
+.reader.is-book .bpage .verse .tx{display:block}
+.reader.is-book .bpage .doha{text-align:center;margin:0 0 1.05em;padding:0;border:0;background:none;color:inherit}
+.reader.is-book .bpage .doha small{display:block;font-size:.72em;color:#8A6A3A;margin-bottom:.35em;letter-spacing:0;text-transform:none}
+html[data-theme="night"] .reader.is-book .bpage .doha small{color:#D7A55A}
+.reader.is-book .bpage .opener{text-align:center;font-weight:700;font-size:1.3em;color:#3A2A15;margin:.2em 0 .1em}
+html[data-theme="night"] .reader.is-book .bpage .opener{color:#F2D6A8}
+.reader.is-book .bpage .inv{text-align:center;font-size:.75em;color:#9C8B73;margin-bottom:.4em}
+.reader.is-book .bpage .mbtn{display:none}
+.bfolio{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:var(--font);font-size:11px;color:#A39E94}
+.reader.is-book footer{background:transparent;border:0;padding-top:4px}
+.bnav{display:flex;align-items:center;gap:10px}
+.bnav .btn.line{width:52px;flex:none;font-size:22px;padding:10px 0;border-radius:12px}
+.bnav .btn.primary{flex:none;min-width:112px;border-radius:12px;padding:13px 16px}
+.bnav .btn.primary.finish{flex:1}
+.bnav:has(.finish) .bpg{display:none}
+.bpg{flex:1;text-align:center;font-size:12px;color:var(--muted);font-family:var(--font)}
+.bpg i{display:block;height:3px;border-radius:2px;background:rgba(0,0,0,.08);margin:6px auto 0;max-width:160px;overflow:hidden}
+.bpg b{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.stf__parent{margin:0 auto}
+.reader.is-book .bpage .doha,.reader.is-book .bpage .verse{line-height:1.75;box-shadow:none;border-radius:0;font-size:1em}
+.reader.is-book .bpage .doha[style]{margin-top:0!important}
+.reader.is-book .bpage .btitle{text-align:center;font-weight:700;font-size:1.45em;line-height:1.3;color:#2B2116;margin:.1em 0 .15em}
+html[data-theme="night"] .reader.is-book .bpage .btitle{color:#F2D6A8}
+.reader.is-book .bpage .bsub{text-align:center;font-size:.68em;color:#9C8B73;margin-bottom:1.2em;font-family:var(--font)}
+.reader.is-book .bpage .bsub::after{content:"✦";display:block;color:#E8892B;font-size:1.3em;margin-top:.5em}
+.reader.is-book .bpage-in.cover{display:flex;flex-direction:column;justify-content:center;padding-bottom:80px}
