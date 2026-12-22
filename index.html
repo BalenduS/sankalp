@@ -1344,6 +1344,7 @@ function render() {
   if (S.tab === 'jaap' && !enter && html === lastHtml && app.firstChild) return;
   lastHtml = html; app.innerHTML = html;
   Jaap.afterRender();
+  if (S.tab === 'settings') showAppVersion();
   if (enter) app.querySelectorAll('.wrap > .card, .wrap > h2, .wrap > .banner').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
   animateRings();
 }
@@ -1758,6 +1759,9 @@ function viewSettings() {
   ${standalone() ? '' : `<h2>App</h2><div class="card"><div class="toggle"><div><b>Install Sankalp</b><div class="muted" style="font-size:13px">Home-screen icon, full screen, reminders</div></div>
     <button class="btn sm primary" data-act="install">Install</button></div></div>`}
 
+  <h2>App update</h2><div class="card"><div class="toggle"><div><b>Update Sankalp</b><div class="muted" style="font-size:13px" id="appver">Checking version…</div></div>
+    <button class="btn sm primary" data-act="update-app">Update</button></div></div>
+
   <h2>Account</h2><div class="card">
     <div class="muted" style="font-size:14px">Signed in as <b style="color:var(--ink)">${esc(S.user?.email || '')}</b></div>
     <div class="actions"><button class="btn sm line" data-act="refresh">Sync now</button>
@@ -1765,6 +1769,29 @@ function viewSettings() {
     <div class="muted" style="font-size:12px;margin-top:12px">Sankalp v2 · your logs can only be written by you; your family can see them.</div></div>`;
 }
 
+// ------------------------------------------------------------------ app update: fetch the newest code
+const verNum = (v) => +(String(v || '').match(/sankalp-v(\d+)/) || [])[1] || 0;
+async function installedVersion() { try { const k = (await caches.keys()).filter((x) => /^sankalp-v\d+$/.test(x)).sort((a, b) => verNum(b) - verNum(a)); return k[0] || ''; } catch { return ''; } }
+async function latestVersion() { try { const r = await fetch('sw.js?v=' + Date.now(), { cache: 'no-store' }); const m = (await r.text()).match(/VERSION = '([^']+)'/); return m ? m[1] : ''; } catch { return ''; } }
+async function showAppVersion() {
+  const el = document.getElementById('appver'); if (!el) return;
+  const [cur, latest] = await Promise.all([installedVersion(), latestVersion()]);
+  const c = verNum(cur), l = verNum(latest); if (!document.getElementById('appver')) return;
+  el.textContent = !l ? (c ? `Version ${c} · can’t check for updates offline` : 'Can’t check for updates offline')
+    : c && c >= l ? `Version ${c} · up to date` : `Version ${c || '?'} installed · version ${l} available`;
+}
+async function updateApp() {
+  if (!navigator.onLine) return toast('You’re offline — connect to the internet to update');
+  toast('Fetching the newest version…', 4000);
+  const latest = await latestVersion(); if (!latest) return toast('Could not reach the server — try again in a minute');
+  try { await pull(); } catch {}
+  try {
+    const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+    await Promise.all(regs.map((r) => r.update().catch(() => {})));
+    const keys = await caches.keys(); await Promise.all(keys.filter((k) => /^sankalp-v\d+$/.test(k)).map((k) => caches.delete(k)));
+  } catch {}
+  location.replace(location.pathname + '?updated=' + Date.now());
+}
 // ------------------------------------------------------------------ install
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; render(); });
@@ -2490,6 +2517,7 @@ document.addEventListener('click', async (e) => {
   switch (act) {
     case 'tab': if (S.tab !== id) { S.tab = id; S.enter = true; } render(); scrollTo(0, 0); break;
     case 'inc': tap(id, 1); break;
+    case 'update-app': updateApp(); break;
     case 'pc-toggle': LS.set('pcOpen', !LS.get('pcOpen', false)); paintPc(); break;
     case 'msize': readForm(); S.form.mala = +id; rerenderSheet(); break;
     case 'japa': openJapa(id); break;

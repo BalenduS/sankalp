@@ -1,4 +1,4 @@
-const VERSION = 'sankalp-v35';
+const VERSION = 'sankalp-v36';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/logo.svg', './vendor/supabase.min.js', './vendor/page-flip.min.js', './vendor/astronomy.min.js', './panchang.js', './jaap.css', './theme.css', './jaap-core.js', './jaap.js'];
 
 self.addEventListener('install', (e) => {
