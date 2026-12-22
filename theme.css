@@ -394,3 +394,48 @@ html[data-theme="night"] .reader.is-book .bpage .btitle{color:#F2D6A8}
 .reader.is-book .bpage .bsub{text-align:center;font-size:.68em;color:#9C8B73;margin-bottom:1.2em;font-family:var(--font)}
 .reader.is-book .bpage .bsub::after{content:"✦";display:block;color:#E8892B;font-size:1.3em;margin-top:.5em}
 .reader.is-book .bpage-in.cover{display:flex;flex-direction:column;justify-content:center;padding-bottom:80px}
+
+/* ---- Muhūrta / pañchāṅga card ---- */
+.pc{display:block;width:100%;text-align:left;font:inherit;background:#1F2D2B;color:#fff;border:0;border-radius:16px;padding:14px 16px;margin:8px 0 12px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html[data-theme="night"] .pc{background:#18222A;border:1px solid var(--line)}
+.pc-year{font-size:11.5px;font-weight:700;letter-spacing:.6px;color:#E9B85C;text-transform:uppercase}
+.pc-mrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
+.pc-tithi{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.pc-tithi.big{font-size:28px;margin-top:2px}
+.pc-sub{font-size:12.5px;color:rgba(255,255,255,.6);margin-top:2px}
+.pc-br{text-align:right;flex:none}
+.pc-br span{display:block;font-size:11px;color:rgba(255,255,255,.55)}
+.pc-br b{font-size:20px;font-weight:700}
+.pc-strip{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;gap:8px}
+.pc-now{color:rgba(255,255,255,.85)}
+.pc-now b{font-variant-numeric:tabular-nums}
+.pc-now.bad,.pc-now.warn{color:#F08A6C}.pc-now.ok{color:#6FD3A2}.pc-now.br{color:#E9B85C}
+.pc-more{display:flex;align-items:center;gap:3px;color:rgba(255,255,255,.55);flex:none}
+.pc-close{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center}
+.pc-k{font-size:12.5px;font-weight:700;letter-spacing:.7px;color:#E9B85C;text-transform:uppercase;margin-top:2px}
+.pc-top{display:flex;gap:14px;align-items:flex-start;margin-top:4px}
+.pc-big{font-size:46px;font-weight:750;line-height:1;letter-spacing:-1px}
+.pc-to{font-size:15px;color:rgba(255,255,255,.7);margin-top:4px}
+.pc-sand{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:rgba(255,255,255,.75);padding-top:4px}
+.pc-sand div{display:flex;align-items:center;gap:6px}
+.pc-sand b{margin-left:auto;color:#fff;font-weight:650;white-space:nowrap}
+.pc i[class^="dot-"]{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.dot-ok{background:#5DCB95}.dot-r{background:#E8735A}.dot-y{background:#E9B85C}.dot-g{background:#9AA5A3}
+.pc-bar{position:relative;height:9px;border-radius:5px;background:rgba(255,255,255,.12);margin:14px 0 10px;overflow:hidden}
+.pc-bar i{position:absolute;top:0;bottom:0;border-radius:5px}
+.pc-bar .bm{background:#9B8566}.pc-bar .sy{background:#E9B85C}.pc-bar .pr{background:#5FA683}
+.pc-bar b{position:absolute;top:-1px;bottom:-1px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px}
+.pc-cd{text-align:center;font-size:15px;font-weight:650;display:flex;justify-content:center;align-items:center;gap:7px}
+.pc-cd b{font-variant-numeric:tabular-nums}
+.pc-yr{margin:14px 0 8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.pc-yte{font-size:13px;color:rgba(255,255,255,.6);margin-top:3px;font-family:"Noto Sans Telugu","Noto Serif Telugu",var(--font)}
+.pc-rows{margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.pc-rows div{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 8px;margin:0 -8px;border-radius:8px;font-size:14px}
+.pc-rows div.on{background:rgba(255,255,255,.07)}
+.pc-rows span{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.72);flex:none}
+.pc-rows b{font-weight:650;text-align:right}
+.pc-foot{display:flex;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,.6);margin-top:10px;gap:8px}
+.pc-tara{display:block;position:relative;margin-top:12px;background:rgba(255,255,255,.06);border-radius:12px;padding:11px 14px;font-size:13.5px;color:rgba(255,255,255,.65)}
+.pc-tara b{color:#fff}.pc-tara em{font-style:normal;font-weight:650;margin-left:6px}
+.pc-tara em.mix{color:#E9B85C}.pc-tara em.ok{color:#6FD3A2}.pc-tara em.bad{color:#F08A6C}
+.pc-tara select{position:absolute;inset:0;opacity:0;width:100%;height:100%}

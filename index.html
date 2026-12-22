@@ -28,6 +28,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Telugu:wght@500;600&display=swap" rel="stylesheet">
 <script src="vendor/supabase.min.js"></script>
 <script src="vendor/page-flip.min.js" defer></script>
+<script src="vendor/astronomy.min.js" defer></script>
+<script src="panchang.js" defer></script>
 <style>
 :root{
   --bg:#FFF7EC; --card:#FFFFFF; --ink:#2A1A0E; --muted:#8A7462; --line:#F0E2CF;
@@ -1422,6 +1424,83 @@ function notices() {
   });
   return out;
 }
+// ------------------------------------------------------------------ muhūrta / pañchāṅga card
+const pcT = (d) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?([ap])\.?m\.?/i, (m, x) => ' ' + x.toLowerCase() + 'm');
+const pcHM = (d) => pcT(d).replace(/ [ap]m$/, '');
+const pcW = (w) => `${pcHM(w.start)}–${pcT(w.end)}`;
+function janmaIdx() { const v = LS.get('janma', null); if (v !== null) return +v; return /balendu/i.test((me() || {}).name || '') ? 20 : -1; }
+function panchangNow() {
+  if (!window.Panchang || !window.Astronomy) return null;
+  const now = new Date(), c = S.pc;
+  // recompute when the minute changes or something ended
+  if (c && c.j === janmaIdx() && now - c.at < 60000 && now < c.p.tithi.end && now < c.p.nak.end) return c.p;
+  try { const p = Panchang.compute(now, Panchang.LOC, janmaIdx()); S.pc = { at: now.getTime(), p, j: janmaIdx() }; return p; } catch (e) { console.warn(e); return null; }
+}
+function pcNext(p) {
+  const now = Date.now();
+  const ev = [['Brahma muhūrta', p.brahma.start, 'br'], ['Prātaḥ sandhyā', p.pratah.start, 'ok'], ['Sāyam sandhyā', p.sayam.start, 'warn'],
+    ['Rāhu kālam', p.rahu.start, 'bad'], ['Abhijit', p.abhijit.start, 'ok']].filter((x) => x[1].getTime() > now).sort((a, b) => a[1] - b[1]);
+  return ev[0] || null;
+}
+function pcLeft(d) { let s = Math.max(0, Math.floor((d.getTime() - Date.now()) / 1000)); const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60; return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
+function muhurtaCard() {
+  const p = panchangNow(); if (!p) return '';
+  const now = new Date(), open = LS.get('pcOpen', false), tel = S.script === 'tel';
+  const isNow = (w) => now >= w.start && now < w.end;
+  const year = `${tel ? `శ్రీ ${p.year.te} నామ సంవత్సరం` : `Śrī ${p.year.name} nāma saṁvatsaram`}`;
+  const cur = [['Rāhu kālam', p.rahu], ['Yamagaṇḍa', p.yama], ['Gulika', p.gulika], ['Dur muhūrta', p.dur.find(isNow)], ['Abhijit', p.abhijit], ['Brahma muhūrta', p.brahma], ['Sāyam sandhyā', p.sayam]].find((x) => x[1] && isNow(x[1]));
+  const nx = pcNext(p);
+  const head = `<div class="pc-year">${year}</div>`;
+  if (!open) {
+    return `<button class="pc pc-min" data-act="pc-toggle" aria-expanded="false" id="pc">
+      ${head}
+      <div class="pc-mrow"><div><div class="pc-tithi">${p.tithi.name}</div><div class="pc-sub">${p.masa} · ${p.paksha} · ${p.nak.name}</div></div>
+        <div class="pc-br"><span>Brahma${p.brahmaTomorrow ? ' · tmrw' : ''}</span><b>${pcT(p.brahma.start)}</b></div></div>
+      <div class="pc-strip">${cur ? `<span class="pc-now ${/Abhijit|Brahma/.test(cur[0]) ? 'ok' : 'bad'}">● ${cur[0]} now · till ${pcT(cur[1].end)}</span>` : nx ? `<span class="pc-now ${nx[2]}">● ${nx[0]} in <b id="pc-cd" data-t="${nx[1].getTime()}">${pcLeft(nx[1])}</b></span>` : ''}
+        <span class="pc-more">Muhūrta <svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></button>`;
+  }
+  // timeline: from today's Brahma muhūrta to tomorrow's sunrise
+  const t0 = p.brahmaTomorrow ? p.sunrise.getTime() - (p.brahma.end - p.brahma.start) * 2.5 : p.brahma.start.getTime(), t1 = p.pratah.end.getTime();
+  const pos = (d) => Math.max(0, Math.min(100, ((d.getTime ? d.getTime() : d) - t0) / (t1 - t0) * 100));
+  const seg = (w, c) => `<i class="${c}" style="left:${pos(w.start)}%;width:${Math.max(1.5, pos(w.end) - pos(w.start))}%"></i>`;
+  const rows = [
+    ['dot-y', 'Nakṣatra', `${p.nak.name} · till ${pcT(p.nak.end)}`],
+    ['dot-g', 'Yoga', `${p.yoga.name} · till ${pcT(p.yoga.end)}`],
+    ['dot-g', 'Karaṇa', `${p.karana.name} · till ${pcT(p.karana.end)}`],
+    ['dot-r', 'Rāhu kālam', pcW(p.rahu), isNow(p.rahu)],
+    ['dot-r', 'Yamagaṇḍa', pcW(p.yama), isNow(p.yama)],
+    ['dot-r', 'Gulika', pcW(p.gulika), isNow(p.gulika)],
+    ['dot-ok', 'Abhijit', pcW(p.abhijit), isNow(p.abhijit)],
+    ['dot-y', 'Dur muhūrta', p.dur.map(pcW).join('<br>'), p.dur.some(isNow)],
+  ];
+  const ji = janmaIdx();
+  return `<div class="pc pc-full" id="pc">
+    <button class="pc-close" data-act="pc-toggle" aria-label="Collapse" aria-expanded="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pc-k">Brahma muhūrta · ${p.brahmaTomorrow ? 'tomorrow' : 'today'}</div>
+    <div class="pc-top"><div><div class="pc-big">${pcHM(p.brahma.start)}</div><div class="pc-to">to ${pcT(p.brahma.end)}</div></div>
+      <div class="pc-sand"><div><i class="dot-ok"></i>Prātaḥ<b>${pcW(p.pratah)}</b></div><div><i class="dot-r"></i>Sāyam<b>${pcW(p.sayam)}</b></div></div></div>
+    <div class="pc-bar">${seg(p.sayam, 'sy')}${seg(p.brahma, 'bm')}${seg(p.pratah, 'pr')}<b style="left:${pos(now)}%"></b></div>
+    ${nx ? `<div class="pc-cd"><i class="${nx[2] === 'ok' ? 'dot-ok' : nx[2] === 'br' ? 'dot-y' : 'dot-r'}"></i>${nx[0].replace(' sandhyā', '')} in <b id="pc-cd" data-t="${nx[1].getTime()}">${pcLeft(nx[1])}</b></div>` : ''}
+    <div class="pc-yr">${head}${tel ? '' : `<div class="pc-yte">శ్రీ ${p.year.te} నామ సంవత్సరం</div>`}</div>
+    <div class="pc-k">${p.masa} · ${p.paksha}</div>
+    <div class="pc-tithi big">${p.tithi.name}</div><div class="pc-sub">Tithi till ${pcT(p.tithi.end)}</div>
+    <div class="pc-rows">${rows.map(([d, l, v, on]) => `<div class="${on ? 'on' : ''}"><span><i class="${d}"></i>${l}</span><b>${v}${on ? ' · now' : ''}</b></div>`).join('')}</div>
+    <div class="pc-foot"><span>Sunrise ${pcT(p.sunrise)} · Sunset ${pcT(p.sunset)}</span><span>${p.loc.label}</span></div>
+    ${p.tara ? `<label class="pc-tara"><div><b>Tārā ${p.tara.n} of 9 · ${p.tara.name}</b> <em class="${p.tara.tone}">${p.tara.tag}</em></div>
+      <div>From ${p.tara.from} · next ${p.tara.next}</div>
+      <select data-act="janma" aria-label="Your janma nakshatra">${Panchang.NAK.map((n, i) => `<option value="${i}" ${i === ji ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
+      : `<label class="pc-tara"><div><b>Tārābalam</b> — choose your janma nakṣatra</div><select data-act="janma" aria-label="Your janma nakshatra"><option value="-1">Choose…</option>${Panchang.NAK.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label>`}
+  </div>`;
+}
+function paintPc() { const el = document.getElementById('pc'); if (el && S.tab === 'today' && !S.reader) el.outerHTML = muhurtaCard(); }
+setInterval(() => {
+  const cd = document.getElementById('pc-cd');
+  if (cd) { const t = +cd.dataset.t; if (t <= Date.now()) { S.pc = null; paintPc(); } else cd.textContent = pcLeft(new Date(t)); }
+  if (new Date().getSeconds() === 0) paintPc();
+}, 1000);
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-act="janma"]'); if (el) { LS.set('janma', +el.value); S.pc = null; paintPc(); } });
+window.addEventListener('load', () => { if (S.tab === 'today') { S.pc = null; paintPc(); if (!document.getElementById('pc')) render(); } });
+
 function viewToday() {
   const t = today();
   const mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
@@ -1442,6 +1521,7 @@ function viewToday() {
       <p>Pick a sadhana, choose how many days, and a start day — Tuesday or Saturday is traditional for Hanumanji.</p>
       <button class="btn primary" data-act="new">Start Hanuman Chalisa</button></div>`;
   }
+  html += muhurtaCard();
   if (running.length) html += summaryCard(running, t) + weekStrip(mine, t);
   // group by reminder time, earliest first; no reminder = Anytime
   const groups = {};
@@ -2410,6 +2490,7 @@ document.addEventListener('click', async (e) => {
   switch (act) {
     case 'tab': if (S.tab !== id) { S.tab = id; S.enter = true; } render(); scrollTo(0, 0); break;
     case 'inc': tap(id, 1); break;
+    case 'pc-toggle': LS.set('pcOpen', !LS.get('pcOpen', false)); paintPc(); break;
     case 'msize': readForm(); S.form.mala = +id; rerenderSheet(); break;
     case 'japa': openJapa(id); break;
     case 'jp-close': closeJapa(); break;
