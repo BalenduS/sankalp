@@ -39,6 +39,21 @@ async function vapid() {
   return pub;
 }
 
+// Declarative Web Push (iOS 18.4+): iOS shows the notification and opens `navigate` itself, without
+// waking the service worker, which on iPhone can lose track of which Home Screen app was tapped.
+// Other browsers ignore these two keys and sw.js reads the plain fields as before.
+const APP_URL = "https://sankalp.balendu.me/";
+function wire(p: Record<string, unknown>) {
+  return JSON.stringify({
+    ...p,
+    web_push: 8030,
+    notification: {
+      title: String(p.title || "Sankalp"), body: String(p.body ?? ""), tag: String(p.tag ?? "sankalp"),
+      silent: !!p.silent, navigate: new URL(String(p.url ?? "./"), APP_URL).href,
+    },
+  });
+}
+
 async function pushTo(memberIds: string[], payload: Record<string, unknown>) {
   if (!memberIds.length) return 0;
   await vapid();
@@ -48,7 +63,7 @@ async function pushTo(memberIds: string[], payload: Record<string, unknown>) {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        JSON.stringify(payload),
+        wire(payload),
         { TTL: 60 * 60 * 6, urgency: "high" },
       );
       sent++;
