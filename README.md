@@ -26,6 +26,9 @@ Any sadhana can be added from the app via **+ → Something else**. To add a pre
 - `day-core.js` puts the line in order and judges calendar days. `theme.css` holds the Light and Diya night colours. `look.css` is loaded last and holds the text sizes, touch sizes and layout.
 - Follow Apple's guidelines when adding to it: use the `--t…` text sizes (they follow the phone's text size), 44px touch areas, 4.5:1 text contrast, and never colour alone.
 
+## Reading
+`pages.js` is the default reader: plain pages that swipe, with a slider. It measures the text on the phone and never cuts a verse across two pages; `Pages.split` holds that rule. A Navagraha mantra always has one page to itself. Cards and Scroll are in the **Aa** panel. `readerUnits` in `index.html` prepares each text for all three.
+
 ## Sing along
 A sadhana with an entry in `songs.js` gets a ♪ button (Vagdevi Stavam so far). `sing.js` plays the recording in YouTube's own player and marks each word as it is sung, with its meaning: full song, line by line or word by word. Word times were measured in BalenduS/StotraPathanam (`build/song_vagdevi.py`). The recording is not stored here.
 
@@ -48,4 +51,4 @@ Private to each signed-in person (not shared with the family).
 - On iPhone, notifications need iOS 16.4+ and the app added to the Home Screen; notification action buttons (Snooze) appear on Android only.
 
 ### Tests
-`node --test tests/*.test.*js`. `delivery` covers when a sankalp reminder counts as given and when it is tried again. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show in Settings and can be tried again. `day-core` covers the day line and the month calendar. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).
+`node --test tests/*.test.*js`. `delivery` covers when a sankalp reminder counts as given and when it is tried again. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show in Settings and can be tried again. `day-core` covers the day line and the month calendar. `pages` covers how verses fill pages. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).

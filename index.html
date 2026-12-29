@@ -28,7 +28,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Telugu:wght@500;600&display=swap" rel="stylesheet">
 <script src="vendor/supabase.min.js"></script>
-<script src="vendor/page-flip.min.js" defer></script>
 <script src="vendor/astronomy.min.js" defer></script>
 <script src="panchang.js" defer></script>
 <style>
@@ -207,6 +206,7 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="sing.css">
+<link rel="stylesheet" href="pages.css">
 </head>
 <body>
 <div id="app"></div>
@@ -218,6 +218,7 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var
 <script src="jaap.js"></script>
 <script src="songs.js"></script>
 <script src="sing.js"></script>
+<script src="pages.js"></script>
 <script>
 // ------------------------------------------------------------------ config
 const CFG = { url: 'https://ndmkdkvtpbbsiawnuwuv.supabase.co', key: 'sb_publishable_Lu-_StyBdRFy0Jd5VCmPdw_fiKeeX8m' };
@@ -932,7 +933,7 @@ const S = {
   held: LS.get('held', []),   // writes the server refused: kept here, shown in Settings, tried again on request
   script: LS.get('script', 'dev'),
   vsnFull: LS.get('vsnFull', false),
-  readMode: LS.get('bookV1') ? LS.get('readMode', 'book') : (LS.set('bookV1', 1), LS.set('readMode', 'book'), 'book'),
+  readMode: LS.get('pagesV1') ? LS.get('readMode', 'page') : (LS.set('pagesV1', 1), LS.set('readMode', 'page'), 'page'),
   fs: LS.get('fs', 22),
   tab: 'today', enter: true, flushing: false, lastSync: null, syncErr: false,
   user: null, authStep: 'email', authEmail: LS.get('authEmail', ''), booting: true,
@@ -2022,7 +2023,7 @@ function readerUnits(s, skipIntro) {
     const x = (v) => te ? v : tr(v);
     if (!skipIntro) {
       const [shiva, devi, vin] = T.intro;
-      U.push({ cls: 'doha', top: `${T.pre ? `<div class="inv">${T.pre}</div>` : ''}<div class="opener">${x(T.open)}</div>`, label: x(shiva[0]), html: as(shiva[1]) });
+      U.push({ cls: 'doha', pre: T.pre, open: x(T.open), top: `${T.pre ? `<div class="inv">${T.pre}</div>` : ''}<div class="opener">${x(T.open)}</div>`, label: x(shiva[0]), html: as(shiva[1]) });
       U.push({ cls: 'doha', label: x(devi[0]), html: as(devi[1]) });
       U.push({ cls: 'doha', label: vin[0] ? x(vin[0]) : (te ? 'వినియోగః' : 'विनियोगः'), html: as(vin[1]) });
     }
@@ -2038,7 +2039,8 @@ function readerUnits(s, skipIntro) {
       if (grp) {
         const html = T.rows.map(([, text, no]) => `<div class="gv${no ? '' : ' gv-end'}">${tr(text).replace(/\n/g, '<br>').replace(/\s*॥\s*$/, no ? ` ॥ ${no} ॥` : ' ॥')}</div>`).join('');
         const mb = NG_MEANING[key] ? `<button class="mbtn" data-act="mean" data-id="${key}">${te ? 'అర్థం' : 'Meaning'}</button>` : '';
-        U.push({ cls: 'verse', grp: true, top: `${mb}${multi ? `<div class="inv">${pi + 1} / ${parts.length}</div>` : ''}<div class="opener">${tr(T.title)}</div>`,
+        U.push({ cls: 'verse', grp: true, solo: true, open: tr(T.title), name: (kindOf(s).parts || {})[key]?.[1] || '',
+          gv: T.rows.map(([, text, no]) => tr(text).replace(/\n/g, '<br>').replace(/\s*॥\s*$/, no ? ` ॥ ${no} ॥` : ' ॥')), top: `${mb}${multi ? `<div class="inv">${pi + 1} / ${parts.length}</div>` : ''}<div class="opener">${tr(T.title)}</div>`,
           label: '', html, section: multi, head: tr(T.name), mkey: NG_MEANING[key] ? key : null, nl: (kindOf(s).parts || {})[key]?.[1] || tr(T.short) });
         return;
       }
@@ -2047,7 +2049,7 @@ function readerUnits(s, skipIntro) {
         if (intro && skipIntro) return;
         const html = tr(text).replace(/\n/g, '<br>').replace(/\s*॥\s*(ॐ)?$/, (m0, om) => no ? ` ॥ ${no} ॥${om ? ' ' + tr('ॐ') : ''}` : ` ॥${om ? ' ' + tr('ॐ') : ''}`);
         const lab = label ? tr(label) : multi && !first ? tr(T.name) : '';
-        U.push({ cls: no ? 'verse' : 'doha', top: first ? `${multi ? `<div class="inv">${pi + 1} / ${parts.length}</div>` : ''}<div class="opener">${tr(T.title)}</div>` : '',
+        U.push({ cls: no ? 'verse' : 'doha', say: label ? tr(label) : '', open: first ? tr(T.title) : '', part: multi && first ? `${pi + 1} of ${parts.length}` : '', name: multi ? tr(T.short) : '', top: first ? `${multi ? `<div class="inv">${pi + 1} / ${parts.length}</div>` : ''}<div class="opener">${tr(T.title)}</div>` : '',
           mkey: !multi && NG_MEANING[key] ? key : null, label: lab, html, section: multi && first, head: multi && first ? tr(T.name) : (first && no ? tr(label || '') || null : null) });
         first = false;
       });
@@ -2063,19 +2065,19 @@ function readerUnits(s, skipIntro) {
       if (m === 'gponly' && full) return;
       const html = tr(text).replace(/\n/g, '<br>').replace(/\s*॥\s*$/, no ? ` ॥ ${no} ॥` : ' ॥');
       const secT = tr(sec), first = sec !== last; last = sec;
-      U.push({ cls: no ? 'verse' : 'doha', sec: secT, label: spk ? `${secT} · ${tr(spk)}` : secT, html, head: first ? secT : null, section: first });
+      U.push({ cls: no ? 'verse' : 'doha', say: [first ? secT : '', spk ? tr(spk) : ''].filter(Boolean).join(' · '), sec: secT, label: spk ? `${secT} · ${tr(spk)}` : secT, html, head: first ? secT : null, section: first });
     });
     U.push({ cls: 'doha', label: '', html: tr('॥ हरिः ॐ तत्सत् ॥'), end: true });
     return { title: tr('श्रीविष्णुसहस्रनामस्तोत्रम्'), units: U };
   }
   if (kindOf(s).reader === 'ganesha') {
     const G = GANESHA;
-    G.verses.forEach((v, i) => U.push({ cls: 'verse', top: i === 0 ? `<div class="opener">${tr(G.title)}</div>` : '', label: i === 0 ? tr(G.open) : `${tr('श्लोक')} ${i + 1}`, head: i === 0 ? tr(G.open) : null, html: brk(v).replace(/\s*॥$/, ` ॥ ${i + 1} ॥`) }));
+    G.verses.forEach((v, i) => U.push({ cls: 'verse', open: i === 0 ? tr(G.title) : '', top: i === 0 ? `<div class="opener">${tr(G.title)}</div>` : '', label: i === 0 ? tr(G.open) : `${tr('श्लोक')} ${i + 1}`, head: i === 0 ? tr(G.open) : null, html: brk(v).replace(/\s*॥$/, ` ॥ ${i + 1} ॥`) }));
     U.push({ cls: 'doha', label: '', html: tr(G.close), end: true });
     return { title: tr(G.title), units: U };
   }
   const L = CHALISA.open.map(tr);
-  U.push({ cls: 'doha', top: `<div class="inv">${tr('॥ श्रीहनूमते नमः ॥')}</div>`, label: tr('दोहा'), html: L.slice(0, 2).join('<br>') });
+  U.push({ cls: 'doha', pre: tr('॥ श्रीहनूमते नमः ॥'), top: `<div class="inv">${tr('॥ श्रीहनूमते नमः ॥')}</div>`, label: tr('दोहा'), html: L.slice(0, 2).join('<br>') });
   U.push({ cls: 'doha', label: tr('दोहा'), html: L.slice(2).join('<br>'), cont: true });
   const verses = te
     ? CHALISA_TE_VERSES.map((pair) => pair.map((l) => esc(l).replace(/\s*(\[[^\]]*\])/g, ' <span class="alt">$1</span>')).join('<br>'))
@@ -2188,25 +2190,20 @@ function openReader(id, atStart) {
   S.reader = id; const s = S.data.sadhanas.find((x) => x.id === id);
   const c = logOf(id, today()), target = s.daily_target;
   const { title, units } = readerUnits(s, S.readIntro === id);
-  const book = S.readMode === 'book' && !!window.St, cards = S.readMode === 'cards' || (S.readMode === 'book' && !book);
+  const cards = S.readMode === 'cards', scroll = S.readMode === 'scroll';
   S.rUnits = units.length; S.rList = units;
   const doneBtn = `✓ ${(s.unit || 'paath').replace(/^./, (c) => c.toUpperCase())} complete · ${Math.min(c + 1, target)} of ${target}`;
   const segs = !cards ? '' : units.length <= 12 ? `<div class="rsegs" id="rsegs">${units.map(() => '<i></i>').join('')}</div>` : `<div class="rsegs bar" id="rsegs"><i><b id="rbar2"></b></i></div>`;
-  const vsn = kindOf(s).reader === 'vishnu', jump = cards && units.some((u) => u.section);
   const hasMean = units.some((u) => u.mkey);
-  if (book) return openBook(s, title, units, doneBtn, atStart, vsn, hasMean);
+  const settings = readerSettings(kindOf(s).reader === 'vishnu', cards && units.some((u) => u.section) ? units : null);
+  const right = `${Sing.has(s) ? `<button class="aa" data-act="sing" data-id="${s.id}" aria-label="Sing along">♪</button>` : ''}<button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button>`;
+  if (!cards && !scroll) return Pages.open(s, title, units, doneBtn, atStart, settings, right);
   document.getElementById('layer').innerHTML = `<div class="reader ${S.script === 'tel' ? 'tel' : ''} ${cards ? 'is-cards has-segs' : ''} ${S.rset ? 'show-set' : ''}">
     ${segs}
     <header ${segs ? '' : 'style="padding-top:calc(var(--safeT) + 10px)"'}><button class="btn sm line" data-act="close-reader" aria-label="Close">✕</button>
       <div class="ttl">${title}${cards ? ` · <span id="rcount">1 of ${units.length}</span>` : ''}</div>
-      ${Sing.has(s) ? `<button class="aa" data-act="sing" data-id="${s.id}" aria-label="Sing along">♪</button>` : ''}<button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button></header>
-    <div class="rset">
-      <div class="grp"><div class="seg"><button data-act="rmode" data-id="book">Book</button><button class="${cards ? 'on' : ''}" data-act="rmode" data-id="cards">Cards</button><button class="${cards ? '' : 'on'}" data-act="rmode" data-id="scroll">Scroll</button></div></div>
-      <div class="grp"><div class="seg"><button class="${S.script === 'dev' ? 'on' : ''}" data-act="rscript" data-id="dev">अ</button><button class="${S.script === 'tel' ? 'on' : ''}" data-act="rscript" data-id="tel">అ</button></div>
-        <button class="btn sm line" data-act="font" data-id="-2" aria-label="Smaller text">A−</button><button class="btn sm line" data-act="font" data-id="2" aria-label="Larger text">A+</button></div>
-      ${vsn ? `<div class="grp"><div class="seg"><button class="${S.vsnFull ? '' : 'on'}" data-act="vsnmode" data-id="gp">Gita Press</button><button class="${S.vsnFull ? 'on' : ''}" data-act="vsnmode" data-id="full">Full parayana</button></div></div>` : ''}
-      ${jump ? `<div class="grp"><span class="lab">Jump to</span><select id="rjump" aria-label="Jump to section">${units.map((u, i) => u.section ? `<option value="${i}">${u.head}</option>` : '').join('')}</select></div>` : ''}
-    </div>
+      ${right}</header>
+    ${settings}
     ${cards ? `<div class="body cbody" id="rbody" style="font-size:${S.fs}px">${cardsHtml(units)}</div>`
       : `<div class="body" id="rbody" style="font-size:${S.fs}px">${scrollHtml(units)}</div>`}
     <footer>${cards
@@ -2216,66 +2213,16 @@ function openReader(id, atStart) {
       : `<button class="btn primary block" data-act="reader-done" style="padding:16px">${doneBtn}</button>`}</footer></div>`;
   if (cards) initCards(doneBtn, atStart ? 0 : (S.cardPos && S.cardPos.id === id ? S.cardPos.i : 0));
 }
-// ------------------------------------------------------------------ book mode: pages with a page-curl turn
-function bookSettings(vsn, mode) {
-  return `<div class="rset">
-      <div class="grp"><div class="seg"><button class="on" data-act="rmode" data-id="book">Book</button><button data-act="rmode" data-id="cards">Cards</button><button data-act="rmode" data-id="scroll">Scroll</button></div></div>
-      <div class="grp"><div class="seg"><button class="${S.script === 'dev' ? 'on' : ''}" data-act="rscript" data-id="dev">अ</button><button class="${S.script === 'tel' ? 'on' : ''}" data-act="rscript" data-id="tel">అ</button></div>
-        <button class="btn sm line" data-act="font" data-id="-2" aria-label="Smaller text">A−</button><button class="btn sm line" data-act="font" data-id="2" aria-label="Larger text">A+</button></div>
-      ${vsn ? `<div class="grp"><div class="seg"><button class="${S.vsnFull ? '' : 'on'}" data-act="vsnmode" data-id="gp">Gita Press</button><button class="${S.vsnFull ? 'on' : ''}" data-act="vsnmode" data-id="full">Full parayana</button></div></div>` : ''}
+// ------------------------------------------------------------------ the Aa panel, the same in every mode
+function readerSettings(vsn, jump) {
+  const seg = (act, now, list, cls = '') => `<div class="seg ${cls}">${list.map(([id, l]) => `<button class="${now === id ? 'on' : ''}" aria-pressed="${now === id}" data-act="${act}" data-id="${id}">${l}</button>`).join('')}</div>`;
+  return `<div class="rset" role="group" aria-label="Reading settings">
+      <div class="grp pairs"><button class="big1" data-act="font" data-id="-2" aria-label="Smaller text">A</button><button class="big2" data-act="font" data-id="2" aria-label="Larger text">A</button></div>
+      ${seg('rscript', S.script, [['tel', 'తెలుగు'], ['dev', 'देवनागरी']], 'scr')}
+      ${seg('rmode', S.readMode === 'cards' || S.readMode === 'scroll' ? S.readMode : 'page', [['page', 'Pages'], ['cards', 'Cards'], ['scroll', 'Scroll']])}
+      ${vsn ? seg('vsnmode', S.vsnFull ? 'full' : 'gp', [['gp', 'Gita Press'], ['full', 'Full parayana']]) : ''}
+      ${jump ? `<div class="grp"><span class="lab">Jump to</span><select id="rjump" aria-label="Jump to section">${jump.map((u, i) => u.section ? `<option value="${i}">${u.head}</option>` : '').join('')}</select></div>` : ''}
     </div>`;
-}
-function openBook(s, title, units, doneBtn, atStart, vsn) {
-  try { S.pf && S.pf.destroy(); } catch {} S.pf = null;
-  document.getElementById('layer').innerHTML = `<div class="reader is-book ${S.script === 'tel' ? 'tel' : ''} ${S.rset ? 'show-set' : ''}">
-    <header style="padding-top:calc(var(--safeT) + 10px)"><button class="btn sm line" data-act="close-reader" aria-label="Close">✕</button>
-      <div class="ttl">${title} · <span id="rcount"></span></div>
-      ${Sing.has(s) ? `<button class="aa" data-act="sing" data-id="${s.id}" aria-label="Sing along">♪</button>` : ''}<button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button></header>
-    ${bookSettings(vsn)}
-    <div class="bookwrap" id="bookwrap"><div id="book"></div></div>
-    <footer><div class="bnav"><button class="btn line" data-act="bprev" aria-label="Previous page">‹</button>
-      <div class="bpg"><span id="bpg"></span><i><b id="bbar"></b></i></div>
-      <button class="btn primary" id="bnext" data-act="bnext">Next ›</button></div></footer></div>`;
-  const wrap = document.getElementById('bookwrap'), book = document.getElementById('book');
-  const W = Math.floor(Math.min(wrap.clientWidth - 20, 560)), H = Math.floor(wrap.clientHeight - 16);
-  // paginate: fill each page with as many verses as fit
-  const meas = document.createElement('div'); meas.className = 'bpage bmeas'; meas.style.cssText = `width:${W}px;height:${H}px`;
-  meas.innerHTML = `<div class="bpage-in" style="font-size:${S.fs}px"></div>`; book.appendChild(meas);
-  const inner = meas.firstChild, pages = [];
-  const head = `<div class="btitle">${title}</div><div class="bsub">${esc(kindOf(s).title || s.title)}</div>`;
-  let cur = head, count = 0;
-  units.forEach((u, ui) => {
-    let h = scrollHtml([u]);
-    if (!ui) h = h.replace(/^<div class="opener">(.*?)<\/div>/, (m, x) => x.endsWith(title) ? '' : m);
-    inner.innerHTML = cur + h;
-    const over = inner.scrollHeight > inner.clientHeight + 1;
-    if (over && (count || cur === head)) { pages.push(cur); cur = h; count = 1; } else { cur += h; count++; }
-  });
-  if (cur) pages.push(cur);
-  // a page whose single verse is taller than the page gets a smaller type size instead of being cut off
-  const scale = pages.map((p) => {
-    let f = 1; inner.innerHTML = p;
-    while (f > 0.6 && inner.scrollHeight > inner.clientHeight + 1) { f -= 0.05; inner.style.fontSize = (S.fs * f) + 'px'; }
-    inner.style.fontSize = S.fs + 'px'; return f;
-  });
-  meas.remove();
-  book.innerHTML = pages.map((p, i) => `<div class="bpage"><div class="bpage-in${p === head ? ' cover' : ''}" style="font-size:${(S.fs * scale[i]).toFixed(1)}px">${p}</div><div class="bfolio">${i + 1}</div></div>`).join('');
-  const n = pages.length, start = atStart ? 0 : (S.bookPos && S.bookPos.id === s.id ? Math.min(S.bookPos.p, n - 1) : 0);
-  const pf = new St.PageFlip(book, { width: W, height: H, size: 'fixed', usePortrait: true, showCover: false, drawShadow: true,
-    maxShadowOpacity: 0.45, flippingTime: 750, mobileScrollSupport: false, swipeDistance: 20, showPageCorners: true, startPage: start, autoSize: false });
-  pf.loadFromHTML(book.querySelectorAll('.bpage'));
-  S.pf = pf;
-  const next = document.getElementById('bnext');
-  const upd = (i) => {
-    S.bookPos = { id: s.id, p: i };
-    document.getElementById('rcount').textContent = `${i + 1} of ${n}`;
-    document.getElementById('bpg').textContent = `Page ${i + 1} of ${n}`;
-    document.getElementById('bbar').style.width = ((i + 1) / n * 100) + '%';
-    const last = i >= n - 1;
-    next.textContent = last ? doneBtn : 'Next ›'; next.dataset.act = last ? 'reader-done' : 'bnext'; next.classList.toggle('finish', last);
-  };
-  pf.on('flip', (e) => { upd(e.data); if (navigator.vibrate) navigator.vibrate(6); });
-  upd(start);
 }
 function openMeaning(key) {
   const M = NG_MEANING[key], T = DEVI_TEXTS[key]; if (!M) return;
@@ -2338,7 +2285,7 @@ function goCard(d) {
 }
 document.addEventListener('keydown', (e) => {
   if (!S.reader) return;
-  if (S.pf && document.getElementById('book')) { if (e.key === 'ArrowRight') S.pf.flipNext('bottom'); else if (e.key === 'ArrowLeft') S.pf.flipPrev('bottom'); return; }
+  if (document.getElementById('pgs')) { if (e.target.id !== 'pgBar' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); Pages.turn(e.key === 'ArrowRight' ? 1 : -1); } return; }
   if (S.readMode !== 'cards') return;
   if (e.key === 'ArrowRight') goCard(1); else if (e.key === 'ArrowLeft') goCard(-1);
 });
@@ -2450,20 +2397,20 @@ document.addEventListener('click', async (e) => {
     case 'fill': { const s = sd(); tap(id, s.daily_target - logOf(id, today())); break; }
     case 'read': openReader(id); break;
     case 'sing': Sing.open(id); break;
-    case 'close-reader': Sing.stop(); try { S.pf && S.pf.destroy(); } catch {} S.pf = null; document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; render(); break;
+    case 'close-reader': Sing.stop(); document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; render(); break;
     case 'reader-done': {
       const rid = S.reader; const s = sd() || S.data.sadhanas.find((x) => x.id === rid);
       const sang = Sing.stop(), before = logOf(rid, today()); tap(rid, 1);
       if (before + 1 < s.daily_target) {
         // more paaths today: start the next one straight away (Saptashloki skips the opening dialogue)
         if (['saptashloki', 'devitext'].includes(kindOf(s).reader)) S.readIntro = rid;
-        S.cardPos = null; S.bookPos = null; if (sang) Sing.open(rid); else openReader(rid, true); const rb = document.getElementById('rbody'); if (rb) rb.scrollTop = 0;
+        S.cardPos = null; S.pagePos = null; if (sang) Sing.open(rid); else openReader(rid, true); const rb = document.getElementById('rbody'); if (rb) rb.scrollTop = 0;
         celebrateSmall(`${before + 1} of ${s.daily_target}`);
-      } else { try { S.pf && S.pf.destroy(); } catch {} S.pf = null; document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; S.cardPos = null; S.bookPos = null; render(); }
+      } else { document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; S.cardPos = null; S.pagePos = null; render(); }
       break; }
     case 'rscript': S.script = id; LS.set('script', id); openReader(S.reader); break;
     case 'rmode': S.readMode = id; LS.set('readMode', id); openReader(S.reader); break;
-    case 'vsnmode': S.vsnFull = id === 'full'; LS.set('vsnFull', S.vsnFull); S.cardPos = null; openReader(S.reader, true); break;
+    case 'vsnmode': S.vsnFull = id === 'full'; LS.set('vsnFull', S.vsnFull); S.cardPos = null; S.pagePos = null; openReader(S.reader, true); break;
     case 'hfilter': S.histFilter = id; S.calOff = 0; render(); break;
     case 'theme': LS.set('theme', id); applyTheme(id); render(); break;
     case 'cal': S.calOff = (S.calOff || 0) + +id; render(); break;
@@ -2476,10 +2423,8 @@ document.addEventListener('click', async (e) => {
     case 'mean-close': if (e.target === el || el.tagName === 'BUTTON') document.getElementById('mean')?.remove(); break;
     case 'mean-lang': S.meanLang = id; LS.set('meanLang', id); openMeaning(document.getElementById('mean').dataset.key); break;
     case 'cprev': goCard(-1); break;
-    case 'bprev': S.pf && S.pf.flipPrev('bottom'); break;
-    case 'bnext': S.pf && S.pf.flipNext('bottom'); break;
     case 'cnext': goCard(1); break;
-    case 'font': { S.fs = Math.min(34, Math.max(16, S.fs + +id)); LS.set('fs', S.fs); if (document.getElementById('book')) openReader(S.reader); else document.getElementById('rbody').style.fontSize = S.fs + 'px'; break; }
+    case 'font': { S.fs = Math.min(34, Math.max(16, S.fs + +id)); LS.set('fs', S.fs); if (document.getElementById('pgs')) openReader(S.reader); else document.getElementById('rbody').style.fontSize = S.fs + 'px'; break; }
     case 'script': S.script = id; LS.set('script', id); render(); break;
     case 'new': openNew(); break;
     case 'edit': openEdit(id); break;

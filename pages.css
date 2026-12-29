@@ -1,0 +1,48 @@
+/* The page reader, and the Aa panel that every reader mode shares. Loaded last. */
+.reader.pg{background:var(--paper)}
+.reader.pg header .ttl{font-family:var(--font);overflow-wrap:anywhere}
+.pgs{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;outline-offset:-3px}
+.pgs::-webkit-scrollbar,.pg-p::-webkit-scrollbar{display:none}
+.pg-p{flex:0 0 100%;width:100%;height:100%;padding:12px 20px 4px 12px;overflow-y:auto;scrollbar-width:none;scroll-snap-align:start;scroll-snap-stop:always}
+.pg-in{max-width:560px;margin:0 auto;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;font-weight:500;line-height:1.72;color:var(--ink)}
+.tel .pg-in{font-family:"Noto Serif Telugu","Noto Serif Devanagari",serif}
+.pg-b{padding-bottom:.95em}
+.pgs:not(.meas) .pg-b:last-child{padding-bottom:0}
+.pg-r{display:grid;grid-template-columns:1.7em minmax(0,1fr);column-gap:.45em}
+.pg-r+.pg-r{margin-top:.6em}
+.pg-n{text-align:right;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.pg-t{min-width:0;overflow-wrap:anywhere}
+.pg-t small{display:block;font-size:max(.72em,.8824rem);line-height:1.6;color:var(--muted)}
+.pg-l{display:block;padding-left:.8em;text-indent:-.8em}
+.pg-l .alt{font-size:.68em;color:var(--muted);white-space:nowrap}
+.pg-l .inv{font-size:.75em;color:var(--muted);text-align:left}
+.pg-l .opener{font-size:1.3em;line-height:1.35;font-weight:600;color:var(--accentInk);text-align:left;margin:0 0 .4em}
+.pg-hd{padding-left:2.15em}
+.pg-in .pg-h{font-family:inherit;font-size:1.55em;line-height:1.35;font-weight:600;letter-spacing:0;color:var(--accentInk);margin:0 0 .5em;overflow-wrap:anywhere}
+.pg-pre{font-size:max(.75em,.8824rem);line-height:1.5;color:var(--muted);margin-bottom:.2em}
+.pg-op{color:var(--accentInk);margin-bottom:.6em}
+.pg-in .pg-m{font-family:var(--font);margin-bottom:12px}
+.tel .pg-in .pg-m{font-family:"Noto Serif Telugu",var(--font)}
+.pg-in .iti{padding-left:0;margin-top:.4em;color:var(--muted)}
+.pg-in .pg-done{font-family:var(--font);margin:4px 0 0;min-height:54px;border-radius:27px;font-size:1rem}
+.pg footer{padding:4px 24px calc(var(--safeB) + 14px);background:transparent;border:0}
+.pg-w{font-family:var(--font),"Noto Serif Telugu","Noto Serif Devanagari";display:flex;justify-content:space-between;gap:12px;font-size:var(--t15);line-height:1.33;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.33em}
+.pg footer input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:var(--tap);min-height:0;margin:0;padding:0;border:0;border-radius:22px;background:none;cursor:pointer}
+.pg footer input[type=range]:focus{outline:none}
+.pg footer input[type=range]:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+.pg footer input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) calc(13px + (100% - 26px)*var(--f,0)),var(--line) 0)}
+.pg footer input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.pg footer input::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+.pg footer input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--accent);border:0}
+.pg footer input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--accent);border:0}
+
+/* ---- Aa panel ---- */
+.reader .rset{position:absolute;z-index:3;top:calc(var(--safeT) + 62px);right:14px;width:min(290px,calc(100% - 28px));max-height:70dvh;overflow-y:auto;padding:12px;border:0;border-radius:22px;background:var(--card);box-shadow:var(--float),0 0 0 1px var(--line);flex-direction:column;align-items:stretch;gap:10px}
+.reader.show-set .rset{display:flex}
+.rset .grp{display:grid;gap:6px}
+.rset .grp.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rset .seg{display:flex}
+.rset .big1,.rset .big2{min-height:48px;border-radius:16px;background:var(--soft);color:var(--ink);font-weight:600;font-size:var(--t15)}
+.rset .big2{font-size:var(--t22)}
+.rset .scr button{font-family:"Noto Serif Telugu","Noto Serif Devanagari",serif}
+.rset .lab{padding-left:4px}
