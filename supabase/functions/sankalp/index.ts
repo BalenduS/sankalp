@@ -107,7 +107,7 @@ function localNow(tz: string) {
   );
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: +p.hour * 60 + +p.minute };
 }
-const jaiOf = (kind: string) => ({ saptashloki: "Jai Mata Di!", ganesha: "Jai Ganesha!", vishnu: "Om Namo Narayanaya!", custom: "🙏" } as Record<string, string>)[kind] || "Jai Shri Ram!";
+const jaiOf = (kind: string) => ({ saptashloki: "Jai Mata Di!", ganesha: "Jai Ganesha!", vagdevi: "Jai Sharade!", vishnu: "Om Namo Narayanaya!", custom: "🙏" } as Record<string, string>)[kind] || "Jai Shri Ram!";
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
 const plusDays = (a: string, n: number) => new Date(Date.parse(a + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 const dowOf = (d: string) => new Date(d + "T00:00:00Z").getUTCDay();
