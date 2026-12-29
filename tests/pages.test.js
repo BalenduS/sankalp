@@ -1,0 +1,11 @@
+const test = require('node:test'), assert = require('node:assert');
+const { split, cutNo, span } = require('../pages.js');
+const b = (h, o = {}) => ({ h, pad: 10, ...o });
+test('fills a page, then starts the next', () => assert.deepEqual(split([b(50), b(50), b(50)], 100), [[0, 1], [2, 2]]));
+test('the space under the last verse does not count', () => assert.deepEqual(split([b(50), b(55)], 95), [[0, 1]]));
+test('a verse taller than the page gets its own page', () => assert.deepEqual(split([b(20), b(300), b(20)], 100), [[0, 0], [1, 1], [2, 2]]));
+test('a new text starts a new page', () => assert.deepEqual(split([b(20), b(20, { brk: true }), b(20)], 100), [[0, 0], [1, 2]]));
+test('a mantra with its own page shares it with nothing', () => assert.deepEqual(split([b(20, { solo: true }), b(20, { solo: true }), b(20)], 100), [[0, 0], [1, 1], [2, 2]]));
+test('every verse is on exactly one page', () => { const B = Array.from({ length: 143 }, (_, i) => b(40 + (i * 37) % 90)), P = split(B, 420); assert.equal(P[0][0], 0); assert.equal(P.at(-1)[1], 142); P.slice(1).forEach((p, i) => assert.equal(p[0], P[i][1] + 1)); });
+test('the verse number moves to the margin', () => { assert.deepEqual(cutNo('राम ॥ 12 ॥'), { n: 12, t: 'राम ॥' }); assert.deepEqual(cutNo('नमः ॥ 5 ॥ ॐ'), { n: 5, t: 'नमः ॥ ॐ' }); assert.deepEqual(cutNo('॥ इति ॥'), { n: null, t: '॥ इति ॥' }); });
+test('page label', () => { assert.equal(span([2, 3, 4]), 'Verses 2 to 4'); assert.equal(span([7]), 'Verse 7'); assert.equal(span([]), ''); });

@@ -262,13 +262,12 @@ html[data-theme="night"] .jc,html[data-theme="night"] .jp-counter{background:#2A
 /* ---- reader ---- */
 .reader header .ttl{font-size:var(--t15)}
 .reader header .btn.sm.line,.reader header .aa{width:var(--tap);height:var(--tap);min-height:0;border-radius:50%;box-shadow:none}
-.cnav .btn.primary,.bnav .btn.primary{border-radius:27px;min-height:52px}
-.cnav .btn.line,.bnav .btn.line{width:56px;min-height:52px;border-radius:27px;box-shadow:none;background:var(--soft);color:var(--ink)}
+.cnav .btn.primary{border-radius:27px;min-height:52px}
+.cnav .btn.line{width:56px;min-height:52px;border-radius:27px;box-shadow:none;background:var(--soft);color:var(--ink)}
 .rfoot2 .btn{border:0}
 .mean-ttl{font-size:var(--t20)}
 .mean-body{font-size:1rem}
 .mean-bg,.sheet-bg{background:rgba(0,0,0,.4)}
-.bfolio,.bpg{font-size:var(--t13)}
 .onb h1{font-size:var(--t34);font-weight:700}
 .onb .tag{font-size:1rem}
 
@@ -291,4 +290,3 @@ html[data-theme="night"] .jc,html[data-theme="night"] .jp-counter{background:#2A
   .cell+.cell::before{left:16px!important}
 }
 @media (max-width:340px){.wrap{padding-left:12px;padding-right:12px}.srow{padding-right:12px}.tick{width:48px}}
-html[data-theme="night"] .reader.is-book .bpage .inv,html[data-theme="night"] .reader.is-book .bpage .bsub,html[data-theme="night"] .bfolio{color:#B3A68F}

@@ -28,7 +28,6 @@ const Sing = (() => {
   function open(id) {
     stop();
     const s = S.data.sadhanas.find((x) => x.id === id); if (!has(s)) return;
-    try { S.pf && S.pf.destroy(); } catch {} S.pf = null;
     S.reader = id;
     const song = SONGS[s.kind], me = G = { id, song, seq: song.seq, k: 0, base: 0, at: 0, raw: -1, state: -1, ready: false };
     me.end = me.seq.map((q, i) => { const n = me.seq[i + 1], e = song.ends[q[0]]; return e !== undefined && (!n || n[0] !== q[0]) ? e : n[2]; });
