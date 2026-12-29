@@ -5,7 +5,7 @@ A PWA for tracking Hanuman Chalisa (and any other sadhana) across family phones,
 ## What's already set up
 - **Database**: Supabase project `ramani-meds`, tables `sk_families`, `sk_members`, `sk_sadhanas`, `sk_logs`, `sk_push_subs`, `sk_secrets` (the medicine app's tables are untouched).
 - **Security**: every row carries a family code; the database only returns rows whose code matches the `x-family-code` header the app sends. No code → no data.
-- **Notifications**: edge function `sankalp` + cron job `sankalp-tick` (every 5 min) sends the daily reminder, the evening nudge if the day isn't done, and a note to the family when someone finishes their day.
+- **Notifications**: edge function `sankalp` + cron job `sankalp-tick` (every 5 min) sends the daily reminder, the evening nudge if the day isn't done, and a note to the family when someone finishes their day. A reminder counts as given only when a phone's push service accepts it; otherwise it is tried again every 5 minutes for an hour. Each result is kept in `sk_reminder_log`, and Settings says when the latest one did not go out. A phone whose registration expired registers again when Sankalp is opened.
 
 ## Put it online (GitHub Pages)
 1. Create a new repo on GitHub, e.g. `BalenduS/sankalp`.
@@ -45,4 +45,4 @@ Private to each signed-in person (not shared with the family).
 - On iPhone, notifications need iOS 16.4+ and the app added to the Home Screen; notification action buttons (Snooze) appear on Android only.
 
 ### Tests
-`node --test tests/*.test.js`. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show in Settings and can be tried again. `day-core` covers the day line and the month calendar. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).
+`node --test tests/*.test.*js`. `delivery` covers when a sankalp reminder counts as given and when it is tried again. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show in Settings and can be tried again. `day-core` covers the day line and the month calendar. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).

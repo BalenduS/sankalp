@@ -3,9 +3,13 @@
 //   vapid  → { publicKey }
 //   test   → test push to the signed-in member   (Authorization: Bearer <session>)
 //   cheer  → tell the rest of the family         {title, body} (Authorization: Bearer <session>)
-//   tick   → reminder sweep (pg_cron, needs x-cron-key header)
+//   tick   → reminder sweep (pg_cron every 5 minutes, needs x-cron-key header)
+//
+// A reminder counts as given only when a phone's push service accepted it. Otherwise it is tried again on
+// each sweep for an hour. Every result is kept in sk_reminder_log, whose unique key also stops a second copy.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isDue, mayRetry, outcome } from "./delivery.mjs";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -54,26 +58,34 @@ function wire(p: Record<string, unknown>) {
   });
 }
 
-async function pushTo(memberIds: string[], payload: Record<string, unknown>) {
-  if (!memberIds.length) return 0;
+type Result = { phones: number; gone: number; reached: number; error: string | null };
+async function pushTo(memberIds: string[], payload: Record<string, unknown>): Promise<Result> {
+  const out: Result = { phones: 0, gone: 0, reached: 0, error: null };
+  if (!memberIds.length) return out;
   await vapid();
-  const { data: subs } = await db.from("sk_push_subs").select("*").in("member_id", memberIds);
-  let sent = 0;
-  for (const s of subs ?? []) {
+  const { data: subs, error } = await db.from("sk_push_subs").select("*").in("member_id", memberIds);
+  if (error) throw new Error("could not read phones: " + error.message);
+  out.phones = subs.length;
+  for (const s of subs) {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         wire(payload),
-        { TTL: 60 * 60 * 6, urgency: "high" },
+        { TTL: 60 * 60 * 6, urgency: "high", timeout: 10000 },
       );
-      sent++;
+      out.reached++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) await db.from("sk_push_subs").delete().eq("endpoint", s.endpoint);
-      else console.error("push failed", code, String(e));
+      if (code === 404 || code === 410) {
+        await db.from("sk_push_subs").delete().eq("endpoint", s.endpoint);   // the app registers the phone again when opened
+        out.gone++; out.error ??= "registration expired";
+      } else {
+        out.error = `push service ${code ?? "unreachable"}`;
+        console.error("push failed", code, String(e));
+      }
     }
   }
-  return sent;
+  return out;
 }
 
 // Resolve the signed-in user's member row from their Supabase session token.
@@ -96,7 +108,6 @@ function localNow(tz: string) {
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: +p.hour * 60 + +p.minute };
 }
 const jaiOf = (kind: string) => ({ saptashloki: "Jai Mata Di!", ganesha: "Jai Ganesha!", vishnu: "Om Namo Narayanaya!", custom: "🙏" } as Record<string, string>)[kind] || "Jai Shri Ram!";
-const toMin = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
 const plusDays = (a: string, n: number) => new Date(Date.parse(a + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 const dowOf = (d: string) => new Date(d + "T00:00:00Z").getUTCDay();
@@ -109,67 +120,107 @@ function spanOf(s: { start_date: string; total_days: number; weekdays?: number[]
   return i;
 }
 
+// deno-lint-ignore no-explicit-any
+type Row = Record<string, any> & { start_date: string; total_days: number };
+
+// Take this reminder so that no other sweep sends it too. null: it was sent, or another sweep has it.
+async function claim(s: Row, kind: string, date: string, time: string): Promise<{ id: string | null } | null> {
+  const key = { sadhana_id: s.id, kind, local_date: date, due_time: time };
+  const { data, error } = await db.from("sk_reminder_log").insert({ ...key, member_id: s.member_id }).select("id").maybeSingle();
+  if (data) return data;
+  // The log itself is unavailable: a reminder matters more than its record, and last_*_on still stops a repeat.
+  if (error?.code !== "23505") { console.error("reminder log unavailable", error); return { id: null }; }
+  const { data: old } = await db.from("sk_reminder_log").select("id,status,attempts,updated_at").match(key).maybeSingle();
+  if (!old || !mayRetry(old, Date.now())) return null;
+  const { data: got } = await db.from("sk_reminder_log")
+    .update({ status: "sending", attempts: old.attempts + 1, updated_at: new Date().toISOString() })
+    .eq("id", old.id).eq("attempts", old.attempts).select("id").maybeSingle();   // only one sweep can win this
+  return got;
+}
+
+async function deliver(s: Row, kind: "reminder" | "nudge", date: string, payload: Record<string, unknown>) {
+  const mine = await claim(s, kind, date, kind === "reminder" ? s.reminder_time : s.nudge_time);
+  if (!mine) return "already";
+  let res: Result, status: string;
+  try { res = await pushTo([s.member_id], payload); status = outcome(res); }
+  catch (e) { res = { phones: 0, gone: 0, reached: 0, error: String(e).slice(0, 160) }; status = "refused"; }
+  if (mine.id) {
+    await db.from("sk_reminder_log").update({ status, phones: res.phones, reached: res.reached, error: res.error, updated_at: new Date().toISOString() }).eq("id", mine.id);
+  }
+  if (status === "sent") {
+    await db.from("sk_sadhanas").update(kind === "reminder" ? { last_reminded_on: date } : { last_nudged_on: date }).eq("id", s.id);
+  }
+  return status;
+}
+
 async function tick() {
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from("sk_sadhanas")
     .select("*, sk_members!inner(id,name,tz)")
     .eq("status", "active")
     .or("reminder_time.not.is.null,nudge_time.not.is.null");
-  let sent = 0;
-  for (const s of rows ?? []) {
-    const tz = s.sk_members.tz || "Asia/Kolkata";
-    const now = localNow(tz);
-    const excused: string[] = s.excused_dates ?? [];
-    const w: number[] | null = s.weekdays?.length ? s.weekdays : null;
-    const off = (d: string) => !!w && !w.includes(dowOf(d));
-    const span = dayDiff(s.start_date, now.date);
-    if (span < 0 || span >= spanOf(s, excused)) continue;
-    if (excused.includes(now.date) || off(now.date)) continue;
-    let on = span + 1;
-    if (w) { on = 0; for (let i = 0; i <= span; i++) if (!off(plusDays(s.start_date, i))) on++; }
-    const day = on - excused.filter((d) => d < now.date).length;
+  if (error) throw new Error("could not read sankalps: " + error.message);
+  const results: Record<string, number> = {};
+  for (const s of rows) {
+    // one sankalp that cannot be worked out must not cost everyone after it their reminder
+    let r: string | null;
+    try { r = await remind(s); } catch (e) { console.error("reminder", s.id, String(e)); r = "error"; }
+    if (r) results[r] = (results[r] ?? 0) + 1;
+  }
+  return { sent: results.sent ?? 0, results };
+}
 
-    const { data: logs } = await db.from("sk_logs").select("log_date,count").eq("sadhana_id", s.id).gte("log_date", s.start_date).lte("log_date", now.date);
-    const byDate = new Map((logs ?? []).map((l) => [l.log_date, l.count]));
-    const done = byDate.get(now.date) ?? 0;
-    if (done >= s.daily_target) continue;
+async function remind(s: Row): Promise<string | null> {
+  const tz = s.sk_members.tz || "Asia/Kolkata";
+  const now = localNow(tz);
+  const excused: string[] = s.excused_dates ?? [];
+  const w: number[] | null = s.weekdays?.length ? s.weekdays : null;
+  const off = (d: string) => !!w && !w.includes(dowOf(d));
+  const span = dayDiff(s.start_date, now.date);
+  if (span < 0 || span >= spanOf(s, excused)) return null;
+  if (excused.includes(now.date) || off(now.date)) return null;
+  let on = span + 1;
+  if (w) { on = 0; for (let i = 0; i <= span; i++) if (!off(plusDays(s.start_date, i))) on++; }
+  const day = on - excused.filter((d) => d < now.date).length;
 
-    // strict sankalp: was any earlier day missed? (the app restarts it on next open)
-    let broken = false;
-    if (s.strict !== false) {
-      const hist: { until: string; target: number }[] = s.target_history ?? [];
-      for (let i = 0; i < span; i++) {
-        const d = plusDays(s.start_date, i);
-        if (excused.includes(d) || off(d)) continue;
-        let target = s.daily_target;
-        for (let k = hist.length - 1; k >= 0; k--) { if (d < hist[k].until) target = hist[k].target; else break; }
-        if ((byDate.get(d) ?? 0) < target) { broken = true; break; }
-      }
-    }
+  const { data: logs, error } = await db.from("sk_logs").select("log_date,count").eq("sadhana_id", s.id).gte("log_date", s.start_date).lte("log_date", now.date);
+  if (error) throw new Error(error.message);   // without the days, a kept sankalp would look broken
+  const byDate = new Map(logs.map((l) => [l.log_date, l.count]));
+  const done = byDate.get(now.date) ?? 0;
+  if (done >= s.daily_target) return null;
 
-    const due = (t: string | null, last: string | null) =>
-      t && last !== now.date && now.minutes >= toMin(t) && now.minutes - toMin(t) < 60;
-
-    const progress = s.daily_target > 1 ? ` · ${done}/${s.daily_target} ${s.unit}` : "";
-    if (due(s.reminder_time, s.last_reminded_on)) {
-      sent += await pushTo([s.member_id], {
-        title: broken ? `🔁 ${s.title} — Day 1 again` : `🙏 ${s.title}`,
-        body: broken ? `A day was missed, so the sankalp begins again today. ${jaiOf(s.kind)}` : `Day ${day} of ${s.total_days}${progress}. ${jaiOf(s.kind)}`,
-        tag: `remind-${s.id}`, url: "./",
-      });
-      await db.from("sk_sadhanas").update({ last_reminded_on: now.date }).eq("id", s.id);
-    } else if (due(s.nudge_time, s.last_nudged_on)) {
-      sent += await pushTo([s.member_id], {
-        title: `⏳ ${s.title} still pending`,
-        body: broken ? `Begin again today — open Sankalp to start Day 1.` : s.strict !== false
-          ? `Day ${day} isn't complete yet${progress}. Missing today restarts the sankalp from Day 1.`
-          : `Day ${day} isn't complete yet${progress}. A few minutes keeps the sankalp unbroken.`,
-        tag: `remind-${s.id}`, url: "./",
-      });
-      await db.from("sk_sadhanas").update({ last_nudged_on: now.date }).eq("id", s.id);
+  // strict sankalp: was any earlier day missed? (the app restarts it on next open)
+  let broken = false;
+  if (s.strict !== false) {
+    const hist: { until: string; target: number }[] = s.target_history ?? [];
+    for (let i = 0; i < span; i++) {
+      const d = plusDays(s.start_date, i);
+      if (excused.includes(d) || off(d)) continue;
+      let target = s.daily_target;
+      for (let k = hist.length - 1; k >= 0; k--) { if (d < hist[k].until) target = hist[k].target; else break; }
+      if ((byDate.get(d) ?? 0) < target) { broken = true; break; }
     }
   }
-  return sent;
+
+  const progress = s.daily_target > 1 ? ` · ${done}/${s.daily_target} ${s.unit}` : "";
+  if (isDue(s.reminder_time, s.last_reminded_on, now)) {
+    const status = await deliver(s, "reminder", now.date, {
+      title: broken ? `🔁 ${s.title} — Day 1 again` : `🙏 ${s.title}`,
+      body: broken ? `A day was missed, so the sankalp begins again today. ${jaiOf(s.kind)}` : `Day ${day} of ${s.total_days}${progress}. ${jaiOf(s.kind)}`,
+      tag: `remind-${s.id}`, url: "./",
+    });
+    if (status !== "already") return status;
+  }
+  if (isDue(s.nudge_time, s.last_nudged_on, now)) {
+    return await deliver(s, "nudge", now.date, {
+      title: `⏳ ${s.title} still pending`,
+      body: broken ? `Begin again today — open Sankalp to start Day 1.` : s.strict !== false
+        ? `Day ${day} isn't complete yet${progress}. Missing today restarts the sankalp from Day 1.`
+        : `Day ${day} isn't complete yet${progress}. A few minutes keeps the sankalp unbroken.`,
+      tag: `remind-${s.id}`, url: "./",
+    });
+  }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -183,7 +234,7 @@ Deno.serve(async (req) => {
         const me = await caller(req);
         if (!me) return json({ error: "sign in first" }, 401);
         const n = await pushTo([me.id], { title: "🔔 Notifications are on", body: "Jai Hanuman! Reminders will arrive here.", tag: "test", url: "./" });
-        return json({ sent: n });
+        return json({ sent: n.reached, devices: n.phones });
       }
       case "cheer": {
         const me = await caller(req);
@@ -192,11 +243,11 @@ Deno.serve(async (req) => {
         const n = await pushTo((others ?? []).map((o) => o.id), {
           title: String(body.title ?? "").slice(0, 80), body: String(body.body ?? "").slice(0, 160), tag: "cheer", url: "./",
         });
-        return json({ sent: n });
+        return json({ sent: n.reached });
       }
       case "tick": {
         if (req.headers.get("x-cron-key") !== (await secret("cron_key"))) return json({ error: "forbidden" }, 403);
-        return json({ sent: await tick() });
+        return json(await tick());
       }
       default:
         return json({ error: "unknown action" }, 400);
