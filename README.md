@@ -14,12 +14,17 @@ A PWA for tracking Hanuman Chalisa (and any other sadhana) across family phones,
 4. Open `https://balendus.github.io/sankalp/` on your phone.
 
 ## Install on the phones
-- **iPhone**: open the link in Safari → Share → *Add to Home Screen* → open it from the home screen → Today tab → *Enable* reminders. (Needs iOS 16.4+; notifications only work from the home-screen app.)
+- **iPhone**: open the link in Safari → Share → *Add to Home Screen* → open it from the home screen → Today tab → *Turn on* reminders. (Needs iOS 16.4+; notifications only work from the home-screen app.)
 - **Android**: open in Chrome → *Install app* → Enable reminders.
-- **Your brother**: Settings → *Share invite link* → he opens it, taps Continue, enters his name.
+- **Your brother**: your initial, top right → *Share invite link* → he opens it, taps Continue, enters his name.
 
 ## Adding a new kind of sadhana
-Any sadhana can be added from the app via **+ → Other**. To add a preset with its own plans, add an entry to `KINDS` in `index.html`.
+Any sadhana can be added from the app via **+ → Something else**. To add a preset with its own plans, add an entry to `KINDS` in `index.html`.
+
+## How the screens are built
+- **Today** is the day as one line: practices at their reminder time, the muhurtas, sunrise and sunset, and now. **Sankalps** has the month and every sankalp. One sankalp, the panchang and Settings open over a tab (`S.page` in `index.html`), and the phone's back gesture closes them.
+- `day-core.js` puts the line in order and judges calendar days. `theme.css` holds the Light and Diya night colours. `look.css` is loaded last and holds the text sizes, touch sizes and layout.
+- Follow Apple's guidelines when adding to it: use the `--t…` text sizes (they follow the phone's text size), 44px touch areas, 4.5:1 text contrast, and never colour alone.
 
 ## Custom domain
 `CNAME` points GitHub Pages at **sankalp.balendu.me**. At your DNS provider add:
@@ -40,4 +45,4 @@ Private to each signed-in person (not shared with the family).
 - On iPhone, notifications need iOS 16.4+ and the app added to the Home Screen; notification action buttons (Snooze) appear on Android only.
 
 ### Tests
-`node --test tests/*.test.js`. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show behind the bell and can be tried again. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).
+`node --test tests/*.test.js`. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show in Settings and can be tried again. `day-core` covers the day line and the month calendar. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).

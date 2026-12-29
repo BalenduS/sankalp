@@ -293,7 +293,7 @@
   const mantraOptions = (cur, anyLabel) => (anyLabel ? opt('', anyLabel, cur) : '') + D().mantras.filter((m) => !m.archived || m.id === cur).map((m) => opt(m.id, m.name, cur)).join('');
 
   // ---------------------------------------------------------------- views
-  const NAV = [['home', 'Jaap'], ['journey', 'My Journey'], ['goals', 'Goals'], ['reminders', 'Reminders'], ['history', 'History']];
+  const NAV = [['home', 'Jaap'], ['journey', 'Journey'], ['goals', 'Goals'], ['reminders', 'Reminders'], ['history', 'History']];
   function view() {
     D();
     const sec = J.ui.sec;
@@ -314,11 +314,10 @@
   function homeCard() {
     D();
     const ms = liveMantras();
-    if (!ms.length) return `<h2>Naam Jaap</h2><div class="card"><div class="muted" style="font-size:14.5px;line-height:1.5">Count your mantra one bead at a time, and see your practice grow.</div>
-      <div class="actions"><button class="btn sm primary" data-jact="goto" data-id="home">Choose a mantra</button></div></div>`;
-    const last = LS.get('jaapLast', null), m = ms.find((x) => x.id === last) || ms[0];
-    return `<h2>Naam Jaap</h2><div class="card">${three(insights())}
-      <div class="actions"><button class="btn sm primary" data-jact="begin" data-id="${m.id}">Begin ${esc(m.name)}</button><button class="btn sm line" data-jact="goto" data-id="journey">My Journey</button></div></div>`;
+    const row = (sub) => `<h2>Naam Jaap</h2><div class="group"><button class="cell nav" data-jact="goto" data-id="home"><span class="tx"><span class="t1">${ms.length ? 'Your jaap today' : 'Choose a mantra'}</span><span class="t2">${sub}</span></span>${IC.chev}</button></div>`;
+    if (!ms.length) return row('Count it one bead at a time');
+    const i = insights();
+    return row([`${num(i.reps)} ${i.reps === 1 ? 'repetition' : 'repetitions'}`, i.pct === null ? '' : `${i.pct}% of your daily goal`].filter(Boolean).join(', '));
   }
   function secHome() {
     const d = D(), td = today(), days = idx(), ms = liveMantras();
@@ -385,7 +384,7 @@
     // calendar
     const hf = C.maxDate(C.minDate(r.from, C.addDays(r.to, -146)), C.addDays(r.to, -1095)), hm2 = C.heatmap(days, hf, r.to);
     let prevM = '';
-    h += `<h2>Practice calendar</h2><div class="h2sub">Each square is a day. Deeper gold means more Jaap. Tap a day to open it.</div>
+    h += `<h2>Practice calendar</h2><div class="h2sub">Each square is a day. A deeper colour means more Jaap. Tap a day to open it.</div>
       <div class="card"><div class="jp-heat" id="jp-heat"><div class="grid">${hm2.weeks.map((w) => { const first = w.find((c) => c.inRange) || w[0], mo = first.date.slice(0, 7), show = mo !== prevM; prevM = mo;
         return `<div class="m">${show ? fmt(first.date, { month: 'short' }) : ''}</div>` + w.map((c) => `<button class="c${c.level < 0 ? ' out' : c.level ? ' l' + c.level : ''}${c.date === td ? ' today' : ''}" ${c.level < 0 ? 'tabindex="-1"' : `data-jact="day" data-id="${c.date}" title="${dshort(c.date)}: ${num(c.count)}"`}></button>`).join(''); }).join('')}</div></div>
       <div class="jp-legend">Less <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> More</div></div>`;
@@ -393,7 +392,7 @@
     const dist = C.distribution(days, r);
     h += `<h2>By mantra</h2><div class="card">`;
     if (dist.length) h += `<div class="eyebrow">Share of repetitions · ${rangeLabel(r)}</div><div class="jp-dist">${dist.map((x) => `<div class="r"><div class="t"><span>${esc(mname(x.mantra_id))}</span><span>${num(x.reps)} · ${Math.round(x.share * 100)}%</span></div>${track(x.share / dist[0].share * 1, false)}</div>`).join('')}</div>`;
-    else h += `<div class="muted" style="font-size:14px">No Jaap in this period.</div>`;
+    else h += `<div class="muted" style="font-size:var(--t15)">No Jaap in this period.</div>`;
     h += `</div><div class="card">`;
     d.mantras.filter((m) => !m.archived || d.events.some((e) => e.mantra_id === m.id && e.count > 0)).forEach((m) => {
       const s = C.mantraStats(m.id, days, d.goals, td), g = s.todayGoals[0];
@@ -423,11 +422,11 @@
     // trends
     const names = {}; d.mantras.forEach((m) => { names[m.id] = m.name; });
     const tr = C.trends(days, d.goals, d.sessions, d.events, td, names, hourOf);
-    h += `<h2>Practice trends</h2><div class="card">${tr.length ? tr.map((x) => `<div class="jp-insight"><div>${esc(x.text)}</div></div>`).join('') : `<div class="muted" style="font-size:14.5px;line-height:1.5">Trends appear once there are a few days of practice to compare. Nothing is estimated before then.</div>`}</div>`;
+    h += `<h2>Practice trends</h2><div class="card">${tr.length ? tr.map((x) => `<div class="jp-insight"><div>${esc(x.text)}</div></div>`).join('') : `<div class="muted" style="font-size:var(--t15);line-height:1.5">Trends appear once there are a few days of practice to compare. Nothing is estimated before then.</div>`}</div>`;
     // milestones + records
     const ms = C.milestones(d.events, customCounts()), next = ms.items.find((i) => !i.achieved);
     h += `<h2>Milestones</h2><div class="h2sub">${num(ms.total)} lifetime repetitions. Private to you.</div><div class="card"><div class="jp-tl">${ms.items.map((i) => `<div class="jp-ms${i.achieved ? ' got' : ''}">
-        <div class="n">${num(i.count)}${i.custom ? ` <button class="muted" style="font:500 12px Outfit,sans-serif" data-jact="ms-del" data-id="${i.count}">remove</button>` : ''}</div>
+        <div class="n">${num(i.count)}${i.custom ? ` <button class="muted" style="font:500 var(--t13) var(--font)" data-jact="ms-del" data-id="${i.count}">remove</button>` : ''}</div>
         <div class="s">${i.achieved ? 'Reached ' + fmt(i.date, { day: 'numeric', month: 'long', year: 'numeric' }) : i === next ? `${num(i.count - ms.total)} to go` : i.custom ? 'Your own milestone' : 'Ahead'}</div>${i === next ? track(i.frac, false) : ''}</div>`).join('')}</div>
       <div class="actions"><button class="btn sm line" data-jact="ms-add">+ Add your own milestone</button></div></div>`;
     const rc = C.records(days, d.sessions, d.events);
@@ -513,7 +512,7 @@
       <div class="actions"><button class="btn sm line" data-act="push">Try again</button></div></div>`;
     if (!pushOn()) return `<div class="banner"><b>Turn on notifications</b>Reminders arrive as notifications on this phone. You will be asked for permission once.
       <div class="actions"><button class="btn sm primary" data-act="push">Enable notifications</button></div></div>`;
-    return `<div class="card"><div class="toggle" style="padding:0"><div><b>Notifications are on for this phone</b><div class="muted" style="font-size:13px;margin-top:2px">Reminders also reach your other phones where they are enabled.</div></div></div>
+    return `<div class="card"><div class="toggle" style="padding:0"><div><b>Notifications are on for this phone</b><div class="muted" style="font-size:var(--t13);margin-top:2px">Reminders also reach your other phones where they are enabled.</div></div></div>
       <div class="actions"><button class="btn sm line" data-jact="rem-test">Send a test</button></div></div>`;
   }
   function secReminders() {
@@ -521,15 +520,15 @@
     let h = `<div style="height:8px"></div>${permissionCard()}`;
     h += p ? `<div class="banner"><b>Reminders are paused</b>Nothing will be sent ${whenText(p)}. Your reminders and their times are kept as they are.
         <div class="actions"><button class="btn sm primary" data-jact="pause" data-id="0">Resume now</button></div></div>`
-      : (d.reminders.length ? `<div class="card"><b>Pause all reminders</b><div class="muted" style="font-size:13px;margin:3px 0 0;line-height:1.45">For travel, illness or a quiet spell. Naam Jaap reminders stop, then return by themselves.</div>
+      : (d.reminders.length ? `<div class="card"><b>Pause all reminders</b><div class="muted" style="font-size:var(--t13);margin:3px 0 0;line-height:1.45">For travel, illness or a quiet spell. Naam Jaap reminders stop, then return by themselves.</div>
         <div class="chips" style="margin-top:12px">${[['1', 'Until tomorrow'], ['3', '3 days'], ['7', '1 week'], ['x', 'Until I resume']].map(([k, l]) => `<button class="chip" data-jact="pause" data-id="${k}">${l}</button>`).join('')}</div></div>` : '');
     h += `<h2>Your reminders</h2>`;
-    if (!d.reminders.length) h += `<div class="card"><div class="muted" style="font-size:14.5px;line-height:1.5">No reminders yet. Every reminder is optional and can be changed or switched off at any time.</div></div>`;
+    if (!d.reminders.length) h += `<div class="card"><div class="muted" style="font-size:var(--t15);line-height:1.5">No reminders yet. Every reminder is optional and can be changed or switched off at any time.</div></div>`;
     else h += `<div class="card" style="padding:4px 18px">${d.reminders.slice().sort((a, b) => String(a.scheduled_time).localeCompare(String(b.scheduled_time))).map((r) => `<div class="jp-row">
         <div class="t" data-jact="rem-edit" data-id="${r.id}" role="button"><div class="n">${esc(r.name)}</div><div class="m">${hm(r.scheduled_time)} · ${daysText(r)} · ${TYPES[r.reminder_type][0]}${r.mantra_id ? ' · ' + esc(mname(r.mantra_id)) : ''}</div></div>
-        <button class="sw ${r.enabled ? 'on' : ''}" data-jact="rem-toggle" data-id="${r.id}" aria-label="${r.enabled ? 'Turn off' : 'Turn on'} ${esc(r.name)}"></button></div>`).join('')}</div>`;
+        <button role="switch" aria-checked="${!!r.enabled}" class="sw ${r.enabled ? 'on' : ''}" data-jact="rem-toggle" data-id="${r.id}" aria-label="${r.enabled ? 'Turn off' : 'Turn on'} ${esc(r.name)}"></button></div>`).join('')}</div>`;
     h += `<button class="btn primary block" data-jact="rem-new">+ New reminder</button>`;
-    if (d.logs.length) h += `<h2>Recent deliveries</h2><div class="card" style="padding:4px 18px">${d.logs.slice(0, 8).map((l) => `<div class="jp-row"><div class="t"><div class="n" style="font-size:14.5px">${esc(l.title || (D().reminders.find((r) => r.id === l.reminder_id) || {}).name || 'Reminder')}</div>
+    if (d.logs.length) h += `<h2>Recent deliveries</h2><div class="card" style="padding:4px 18px">${d.logs.slice(0, 8).map((l) => `<div class="jp-row"><div class="t"><div class="n" style="font-size:var(--t15)">${esc(l.title || (D().reminders.find((r) => r.id === l.reminder_id) || {}).name || 'Reminder')}</div>
         <div class="m">${esc(l.body || l.error || '')}</div><div class="m">${new Date(l.scheduled_for).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${l.attempt_count > 1 ? ` · ${l.attempt_count} attempts` : ''}</div></div>
         <span class="jp-status ${l.delivery_status === 'sent' ? 'sent' : l.delivery_status === 'failed' || l.delivery_status === 'no_subscription' ? 'failed' : ''}">${{ sent: 'Sent', skipped: 'Not needed', failed: 'Failed', retrying: 'Retrying', pending: 'Sending', no_subscription: 'No device' }[l.delivery_status] || l.delivery_status}</span></div>`).join('')}</div>`;
     h += `<div class="jp-note" style="margin:18px 4px 0">Reminders are sent from the server, normally within a minute of the time you set, and need this phone to be online. A failed send is retried up to three times; a reminder more than an hour late is skipped. Your phone's Focus or Do Not Disturb settings can hold or silence them. On iPhone they arrive only when Sankalp is installed on the Home Screen, and the Snooze button on the notification itself is available on Android; on iPhone, open the notification to snooze.</div>`;
@@ -554,7 +553,7 @@
       <div class="two" style="margin-top:14px"><div><label>Sound</label><select data-jf="sound">${opt('default', 'Phone default', f.sound)}${opt('silent', 'Silent', f.sound)}</select></div>
         ${canAct ? `<div><label>Snooze for</label><select data-jf="snooze_minutes">${[5, 10, 15, 30, 60].map((n) => opt(n, n + ' minutes', f.snooze_minutes)).join('')}</select></div>` : '<div></div>'}</div>
       <div class="jp-note" style="margin-top:8px">The tone itself is chosen in your phone's notification settings. Silent delivery is honoured on Android; an iPhone follows its own notification settings.</div>
-      <div class="toggle" style="margin-top:6px"><b>Enabled</b><button class="sw ${f.enabled ? 'on' : ''}" data-jact="rem-en" aria-label="Enabled"></button></div>
+      <div class="toggle" style="margin-top:6px"><b>Enabled</b><button role="switch" aria-checked="${!!f.enabled}" class="sw ${f.enabled ? 'on' : ''}" data-jact="rem-en" aria-label="Enabled"></button></div>
       <div class="jp-note" id="jp-preview"></div>
       <div class="actions"><button class="btn primary" style="flex:1" data-jact="rem-save">Save</button>${f.isNew ? '' : `<button class="btn line" data-jact="rem-preview">Preview</button><button class="btn danger" data-jact="rem-del">Delete</button>`}</div>`);
   }
@@ -614,7 +613,7 @@
     let h = `<div class="card" style="margin-top:8px"><div class="jp-field" style="margin-top:0"><label>Mantra</label><select data-jf="hmantra">${mantraOptions(f.mantra, 'All mantras')}</select></div>
       <div class="jp-custom"><div><label>From</label><input type="date" data-jf="hfrom" max="${td}" value="${esc(f.from)}"></div><div><label>To</label><input type="date" data-jf="hto" max="${td}" value="${esc(f.to)}"></div></div>
       ${f.mantra || f.from || f.to ? `<div class="actions"><button class="btn sm line" data-jact="hist-clear">Clear filters</button></div>` : ''}</div>`;
-    if (!list.length) h += `<div class="card"><div class="muted" style="font-size:14.5px">${d.sessions.length ? 'No sessions match these filters.' : 'Your sessions will be listed here.'}</div></div>`;
+    if (!list.length) h += `<div class="card"><div class="muted" style="font-size:var(--t15)">${d.sessions.length ? 'No sessions match these filters.' : 'Your sessions will be listed here.'}</div></div>`;
     let cur = '', open = false;
     list.slice(0, J.ui.histN).forEach((x) => {
       if (x.date !== cur) { if (open) h += `</div>`; cur = x.date; open = true; h += `<div class="jp-date">${x.date === td ? 'Today · ' : ''}${fmt(x.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</div><div class="card" style="padding:4px 18px">`; }
@@ -690,7 +689,7 @@
     const f = J.form, have = new Set(liveMantras().map((m) => m.preset_key)), q = f.q.trim().toLowerCase();
     const list = PRESETS.filter((p) => !have.has(p[0]) && (!q || (p[1] + ' ' + p[2]).toLowerCase().includes(q)));
     document.getElementById('jp-presets').innerHTML = list.map((p) => `<button class="jp-preset ${f.sel.has(p[0]) ? 'on' : ''}" data-jact="preset" data-id="${p[0]}"><div><div class="n">${p[1]}</div><div class="s">${p[2]}</div><div class="d">${p[3]}</div></div><span class="ck">✓</span></button>`).join('')
-      || `<div class="muted" style="font-size:14px;padding:6px 2px">${q ? 'No match. You can add it as your own below.' : 'All suggested mantras are already added.'}</div>`;
+      || `<div class="muted" style="font-size:var(--t15);padding:6px 2px">${q ? 'No match. You can add it as your own below.' : 'All suggested mantras are already added.'}</div>`;
   }
   function addMantras() {
     const d = D(), f = J.form, own = document.getElementById('jp-own').value.trim();
@@ -725,7 +724,7 @@
       case 'bg': if (e.target === el) closeSheet(); break;
       case 'close': closeSheet(); break;
       case 'sec': J.ui.sec = id; J.ui.sel = null; S.enter = true; render(); scrollTo(0, 0); if (id === 'reminders') pull(); break;
-      case 'goto': S.tab = 'jaap'; J.ui.sec = id; S.enter = true; render(); scrollTo(0, 0); break;
+      case 'goto': S.tab = 'jaap'; S.page = null; J.ui.sec = id; S.enter = true; render(); scrollTo(0, 0); break;
       case 'begin': begin(id); break;
       case 'c-min': commitLive(); leaveCounter(); render(); break;
       case 'c-finish': finishCounter(); break;
@@ -844,7 +843,7 @@
     const k = q.get('jaap'); if (!k || !S.user) return;
     history.replaceState(null, '', location.pathname);
     if (J.counter) return;
-    S.tab = 'jaap'; J.ui.sec = k === 'journey' ? 'journey' : k === 'reminders' ? 'reminders' : 'home'; S.enter = true; render();
+    S.tab = 'jaap'; S.page = null; J.ui.sec = k === 'journey' ? 'journey' : k === 'reminders' ? 'reminders' : 'home'; S.enter = true; render();
     if (k === 'remind' && q.get('r')) remindSheet(q.get('r'));
   }
 
