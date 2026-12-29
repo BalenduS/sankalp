@@ -1055,6 +1055,7 @@ async function pull() {
     autoRestart();
     render();
     Jaap.pull();
+    checkReminders();
   } catch (e) { S.syncErr = true; renderSync(); }
 }
 async function callFn(body) {
@@ -1340,6 +1341,7 @@ function notices() {
       The server did not accept ${S.held.length === 1 ? 'it' : 'them'}. Nothing is lost, but other phones can’t see ${S.held.length === 1 ? 'it' : 'them'} yet.
       <ul style="margin:8px 0 0;padding-left:18px">${S.held.slice(0, 6).map((h) => `<li>${esc(heldLabel(h))}</li>`).join('')}${S.held.length > 6 ? `<li>and ${S.held.length - 6} more</li>` : ''}</ul>
       <div class="actions"><button class="btn sm primary" data-act="held-retry">Try again</button></div></div>`);
+  const rem = reminderNote(); if (rem) out.push(rem);
   const mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
   // restarted after a missed day
   LS.get('restarts', []).filter((n) => n.on >= addDays(t, -2) && S.data.sadhanas.some((x) => x.id === n.neu && x.status === 'active')).forEach((n) => {
@@ -1754,8 +1756,8 @@ async function signOut(ask = true) {
     : ask && !confirm('Sign out of Sankalp on this phone? Your data stays saved — sign in again with your email any time.')) return;
   await disablePush().catch(() => {});
   await client().auth.signOut().catch(() => {});
-  ['family', 'me', 'data', 'outbox', 'held', 'pushOn', 'pushDismissed', 'pendingJoin'].forEach((k) => localStorage.removeItem('sk.' + k));
-  Object.assign(S, { family: null, me: null, user: null, data: { members: [], sadhanas: [], logs: [] }, outbox: [], held: [], joinMembers: null, pendingJoin: null, authStep: 'email' });
+  ['family', 'me', 'data', 'outbox', 'held', 'pushOn', 'pushDismissed', 'pushLost', 'pushSince', 'remHide', 'pendingJoin'].forEach((k) => localStorage.removeItem('sk.' + k));
+  Object.assign(S, { lastRem: null, remAt: 0, family: null, me: null, user: null, data: { members: [], sadhanas: [], logs: [] }, outbox: [], held: [], joinMembers: null, pendingJoin: null, authStep: 'email' });
   Jaap.reset();
   render();
 }
@@ -2313,23 +2315,38 @@ document.addEventListener('keydown', (e) => {
 
 // ------------------------------------------------------------------ push
 function b64ToU8(s) { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map((c) => c.charCodeAt(0))); }
+// Register this phone with its push service and with the server.
+async function registerPhone() {
+  const reg = await navigator.serviceWorker.ready;
+  const { publicKey } = await callFn({ action: 'vapid' });
+  if (!publicKey) throw new Error('the server did not answer');
+  let sub = await reg.pushManager.getSubscription();
+  // The server drops a registration its push service calls expired, so one it does not know is no use any more
+  if (sub && (LS.get('vapid', null) !== publicKey || !(await serverKnows(sub)))) { await sub.unsubscribe(); sub = null; }
+  if (!sub) {
+    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) }); }
+    catch (e) { e.refused = true; throw e; }
+  }
+  LS.set('vapid', publicKey);
+  const j = sub.toJSON();
+  const r = await client().from('sk_push_subs').upsert({ endpoint: j.endpoint, family_code: S.family, member_id: S.me, p256dh: j.keys.p256dh, auth: j.keys.auth });
+  if (r.error) throw r.error;
+  ['pushLost', 'remHide'].forEach((k) => LS.set(k, null));
+  LS.set('pushOn', true); LS.set('pushSince', new Date().toISOString());
+}
+async function serverKnows(sub) {
+  const { data, error } = await client().from('sk_push_subs').select('endpoint').eq('member_id', S.me);
+  if (error) throw error;
+  return data.some((x) => x.endpoint === sub.endpoint);
+}
 async function enablePush() {
   if (!pushSupported()) { toast(isIOS ? 'First add Sankalp to your Home Screen, then open it from there' : 'Notifications not supported in this browser', 4200); return; }
   try {
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') { toast('Notifications were blocked — allow them in your phone settings', 4000); return; }
-    const reg = await navigator.serviceWorker.ready;
-    const { publicKey } = await callFn({ action: 'vapid' });
-    let sub = await reg.pushManager.getSubscription();
-    if (sub && LS.get('vapid', null) !== publicKey) { await sub.unsubscribe(); sub = null; }
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) });
-    LS.set('vapid', publicKey);
-    const j = sub.toJSON();
-    const r = await client().from('sk_push_subs').upsert({ endpoint: j.endpoint, family_code: S.family, member_id: S.me, p256dh: j.keys.p256dh, auth: j.keys.auth });
-    if (r.error) throw r.error;
-    LS.set('pushOn', true); render();
-    await callFn({ action: 'test' });
-    toast('Reminders on 🔔');
+    await registerPhone(); render();
+    const r = await callFn({ action: 'test' }).catch(() => ({}));
+    toast(r.sent ? 'Reminders on 🔔' : 'Reminders are on, but the test did not go through. Send another from Settings in a minute', r.sent ? undefined : 5000);
   } catch (e) { console.error(e); toast('Could not enable: ' + (e.message || e)); }
 }
 async function disablePush() {
@@ -2337,7 +2354,45 @@ async function disablePush() {
     const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
     if (sub) { await client().from('sk_push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
   } catch {}
-  LS.set('pushOn', false); render();
+  LS.set('pushOn', false); LS.set('pushLost', null); render();
+}
+// After a sync, at most every 10 minutes: did the latest reminder go out, and is this phone still registered?
+async function checkReminders() {
+  if (Date.now() - (S.remAt || 0) < 600000) return;
+  S.remAt = Date.now();
+  const was = notices().length, who = S.me;
+  try {
+    const { data, error } = await client().from('sk_reminder_log').select('id,sadhana_id,kind,local_date,due_time,status,attempts,updated_at')
+      .eq('member_id', who).neq('status', 'sending').gte('local_date', addDays(today(), -2)).order('updated_at', { ascending: false }).limit(1);
+    if (!error && who === S.me) S.lastRem = (data || [])[0] || null;
+  } catch {}
+  if (pushOn()) {
+    try {
+      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (!sub || !(await serverKnows(sub))) await registerPhone();
+    } catch (e) {
+      // only the phone's own refusal means reminders are off; anything else is tried again later
+      if (e.refused) { LS.set('pushOn', false); LS.set('pushLost', true); }
+    }
+  }
+  if (notices().length !== was && !S.form && !S.reader && S.tab !== 'jaap' && document.activeElement?.id !== 'myname') render();
+}
+function reminderNote() {
+  const on = `<button class="btn sm primary" data-act="push">Turn on reminders</button>`;
+  if (LS.get('pushLost', null)) return `<div class="note"><b>Reminders stopped on this phone</b>
+      The phone let go of its registration, so nothing can reach it until you turn reminders on again.
+      <div class="actions">${on}</div></div>`;
+  const r = S.lastRem, hide = LS.get('remHide', null);
+  if (!r || r.status === 'sent' || hide === r.id || hide === r.status || r.updated_at < LS.get('pushSince', '')) return '';
+  const s = S.data.sadhanas.find((x) => x.id === r.sadhana_id), [h, m] = r.due_time.split(':').map(Number), at = parse(r.local_date); at.setHours(h, m);
+  const what = `The ${pcT(at)} ${r.kind} for ${s ? esc(s.title) : 'a sankalp'}${r.local_date === today() ? '' : ' on ' + fmt(r.local_date)}`;
+  const later = (id) => `<button class="btn sm line" data-act="rem-hide" data-id="${id}">${id === 'no_phone' ? 'Not now' : 'OK'}</button>`;
+  if (r.status === 'no_phone') return `<div class="note"><b>Your reminders have no phone to go to</b>
+      ${what} could not be sent, because none of your phones has reminders turned on.
+      <div class="actions">${pushSupported() && !pushOn() ? on : ''}${later('no_phone')}</div></div>`;
+  return `<div class="note"><b>A reminder did not go out</b>
+      ${what} was refused by your phone’s notification service${r.attempts > 1 ? `, after ${r.attempts} tries` : ''}.
+      <div class="actions">${pushOn() ? '<button class="btn sm primary" data-act="push-test">Send a test</button>' : on}${later(r.id)}</div></div>`;
 }
 
 // ------------------------------------------------------------------ events
@@ -2449,7 +2504,8 @@ document.addEventListener('click', async (e) => {
     case 'push-off': disablePush(); break;
     case 'push-later': LS.set('pushDismissed', true); render(); break;
     case 'install-later': LS.set('installDismissed', true); render(); break;
-    case 'push-test': { const r = await callFn({ action: 'test' }); toast(r.sent ? 'Sent — check your notifications' : 'No device registered — toggle reminders off and on'); break; }
+    case 'push-test': { const r = await callFn({ action: 'test' }); toast(r.sent ? 'Sent — check your notifications' : r.devices ? 'Your phone’s notification service refused it. Turn reminders off and on' : 'No device registered — toggle reminders off and on', r.sent ? undefined : 4200); break; }
+    case 'rem-hide': LS.set('remHide', el.dataset.id); render(); break;
     case 'invite': {
       const link = location.origin + location.pathname + '?join=' + encodeURIComponent(S.family);
       const text = `Join me on Sankalp — our Hanuman Chalisa tracker 🚩\n${link}\n(Code: ${S.family})`;
