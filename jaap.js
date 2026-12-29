@@ -109,7 +109,9 @@
         c.from('jaap_settings').select('*').maybeSingle().then((r) => { if (r.error) throw r.error; return r.data; }),
       ]);
       if (S.outbox.length || J.dirty || J.counter) return;      // something was tapped meanwhile; next pull catches up
-      const next = { uid: S.user.id, mantras, sessions, events, goals, reminders, milestones, logs, settings };
+      const keep = (rows, table) => SyncCore.overlay(rows, S.held, table);   // refused entries stay on screen
+      const next = { uid: S.user.id, mantras: keep(mantras, 'jaap_mantras'), sessions: keep(sessions, 'jaap_sessions'), events: keep(events, 'jaap_events'), goals: keep(goals, 'jaap_goals'),
+        reminders: keep(reminders, 'jaap_reminders'), milestones: keep(milestones, 'jaap_milestones'), logs, settings };
       const same = JSON.stringify(next) === JSON.stringify(J.data);
       J.data = next; J.loaded = true; if (!same) touch(true);
       followTimeZone(); reconcileMilestones(false);
