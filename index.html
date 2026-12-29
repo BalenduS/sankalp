@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sankalp</title>
 <meta name="description" content="Hanuman Chalisa & sadhana tracker for the family">
-<meta name="theme-color" content="#F5F5F5">
+<meta name="theme-color" content="#F2F2F7">
 <script>
 // theme before first paint: 'day' (Morning Light, default), 'night' (Diya Night) or 'auto' (follow the phone)
 (function () {
@@ -13,7 +13,7 @@
   var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   var eff = t === 'auto' ? (dark ? 'night' : 'day') : t;
   document.documentElement.dataset.theme = eff;
-  document.querySelector('meta[name=theme-color]').content = eff === 'night' ? '#0F1118' : '#F5F5F5';
+  document.querySelector('meta[name=theme-color]').content = eff === 'night' ? '#000000' : '#F2F2F7';
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon-precomposed.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Telugu:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Telugu:wght@500;600&display=swap" rel="stylesheet">
 <script src="vendor/supabase.min.js"></script>
 <script src="vendor/page-flip.min.js" defer></script>
 <script src="vendor/astronomy.min.js" defer></script>
@@ -38,142 +38,75 @@
   --miss:#D9483B; --missSoft:#FCE3E0; --shadow:0 1px 2px rgba(80,40,0,.06),0 6px 20px rgba(120,60,0,.07);
   --r:20px; --safeB:env(safe-area-inset-bottom,0px); --safeT:env(safe-area-inset-top,0px);
 }
-@media (prefers-color-scheme:dark) and (max-width:0px){
-  :root{--bg:#17110C;--card:#231A13;--ink:#F6E9DA;--muted:#B39C86;--line:#3A2B1F;--soft:#3A2412;--okSoft:#173623;--missSoft:#3D1A16;--shadow:0 1px 2px rgba(0,0,0,.4)}
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;font-size:16px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--t16)}
 body{min-height:100dvh;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none}
 input:focus,textarea:focus{border-color:var(--saffron)}
-.wrap{max-width:560px;margin:0 auto;padding:calc(var(--safeT) + 14px) 16px calc(var(--safeB) + 96px)}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.top img{width:42px;height:42px;border-radius:12px}
-.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.3px}
-.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
-.sync{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.bell{position:relative;flex:none;width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer}
-.bell svg{width:20px;height:20px}
-.bell.has{color:var(--deep)}
-.bell.has svg{animation:ring 2.4s ease-in-out 1}
 @keyframes ring{0%,100%{transform:none}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}50%{transform:none}}
-.bell .badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#C2410C;color:#fff;font:700 11px/19px Outfit,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
-.note{padding:4px 0 16px;margin-bottom:16px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--muted)}
-.note:last-child{border-bottom:0;margin-bottom:0}
-.note b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
-.note .actions{margin-top:10px}
-.note-empty{text-align:center;color:var(--muted);padding:30px 0;font-size:15px;line-height:2}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.dot.off{background:#BBB}.dot.wait{background:var(--saffron2)}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:26px 4px 10px;font-weight:700}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;border:1px solid var(--line)}
-.sd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.sd-title{font-weight:800;font-size:19px;line-height:1.2}
-.sd-meta{color:var(--muted);font-size:13px;margin-top:4px}
-.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--deep);font-weight:700;font-size:12px;padding:5px 10px;border-radius:99px;white-space:nowrap}
-@media (prefers-color-scheme:dark) and (max-width:0px){.pill{color:#FFB26B}}
-.pill.ok{background:var(--okSoft);color:var(--ok)}
 .counter{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 8px}
 .ring{position:relative;width:168px;height:168px;border-radius:50%;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .08s}
 .ring:active{transform:scale(.96)}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .ring .inner{width:136px;height:136px;border-radius:50%;background:linear-gradient(160deg,var(--saffron2),var(--saffron) 55%,var(--deep));display:grid;place-items:center;color:#fff;box-shadow:inset 0 -6px 14px rgba(0,0,0,.15),0 8px 22px rgba(232,101,15,.35);text-align:center}
 .ring.done .inner{background:linear-gradient(160deg,#58C27F,var(--ok))}
-.ring .big{font-size:40px;font-weight:800;line-height:1}
-.ring .small{font-size:12px;opacity:.9;margin-top:4px;font-weight:600}
+.ring .big{font-size:2.353rem;font-weight:800;line-height:1}
+.ring .small{font-size:var(--t13);opacity:.9;margin-top:4px;font-weight:600}
 .side{display:flex;flex-direction:column;gap:10px}
-.mini{width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:20px;font-weight:800;display:grid;place-items:center;color:var(--deep)}
-.mini.ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted)}
-.hint{text-align:center;color:var(--muted);font-size:13px}
-.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
-.dots i{width:11px;height:11px;border-radius:4px;background:var(--line);display:block}
-.dots i.done{background:var(--saffron)}
-.dots i.partial{background:var(--saffron2);opacity:.5}
-.dots i.missed{background:var(--miss)}
-.dots i.today,.dots i.partial-today{outline:2px solid var(--saffron);outline-offset:1px;background:var(--soft)}
-.dots i.partial-today{background:var(--saffron2)}
-.dots i.excused{background:transparent;border:1.5px dashed var(--muted)}
+.hint{text-align:center;color:var(--muted);font-size:var(--t13)}
 .row{display:flex;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;font-weight:700;background:var(--soft);color:var(--deep)}
-@media (prefers-color-scheme:dark) and (max-width:0px){.btn{color:#FFB26B}}
 .btn.primary{background:var(--saffron);color:#fff}
 .btn.block{width:100%}
-.btn.sm{padding:9px 13px;font-size:14px;border-radius:12px}
+.btn.sm{padding:9px 13px;font-size:var(--t15);border-radius:12px}
 .btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
 .btn.danger{background:var(--missSoft);color:var(--miss)}
 .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.banner{border-radius:16px;padding:14px 16px;margin-bottom:14px;background:var(--soft);font-size:14px;line-height:1.45}
-.banner.miss{background:var(--missSoft)}
-.banner b{display:block;margin-bottom:4px;font-size:15px}
-.empty{text-align:center;padding:30px 10px}
-.empty img{width:96px;height:96px;border-radius:26px;margin-bottom:12px;box-shadow:var(--shadow)}
-.empty h3{margin:6px 0;font-size:22px}
-.empty p{color:var(--muted);margin:6px 0 18px;line-height:1.5}
-.fam{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.fam:last-child{border:0}
 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
-.fam .t{flex:1;min-width:0}.fam .n{font-weight:700}.fam .m{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.check{font-size:20px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--safeB);z-index:20}
-nav.tabs .in{display:flex;max-width:560px;width:100%}
-nav.tabs button{flex:1;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted)}
-nav.tabs button.on{color:var(--saffron)}
-nav.tabs svg{width:24px;height:24px}
-.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(var(--safeB) + 80px);width:58px;height:58px;border-radius:20px;background:var(--saffron);color:#fff;font-size:30px;box-shadow:0 10px 24px rgba(232,101,15,.45);z-index:21;display:grid;place-items:center}
+.check{font-size:var(--t20)}
 .sheet-bg{position:fixed;inset:0;background:rgba(30,15,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(var(--safeB) + 22px);animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 14px}
-.sheet h3{margin:0 0 4px;font-size:22px}
-.lbl{font-size:13px;font-weight:700;color:var(--muted);margin:18px 2px 8px;text-transform:uppercase;letter-spacing:.6px}
+.sheet h3{margin:0 0 4px;font-size:var(--t22)}
+.lbl{font-size:var(--t13);font-weight:700;color:var(--muted);margin:18px 2px 8px;text-transform:uppercase;letter-spacing:.6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:10px 14px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px}
+.chip{padding:10px 14px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:var(--t15)}
 .chip.on{border-color:var(--saffron);background:var(--soft);color:var(--deep)}
-@media (prefers-color-scheme:dark) and (max-width:0px){.chip.on{color:#FFB26B}}
-.chip small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.chip small{display:block;font-weight:500;color:var(--muted);font-size:var(--t13);margin-top:2px}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .plans .chip{text-align:left}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.two label{font-size:12px;color:var(--muted);font-weight:600;display:block;margin:0 2px 5px}
+.two label{font-size:var(--t13);color:var(--muted);font-weight:600;display:block;margin:0 2px 5px}
 details.guide{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}
 details.guide summary{font-weight:700;cursor:pointer}
-details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:14px;color:var(--muted)}
-.toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 2px}
-.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.sw.on{background:var(--saffron)}.sw.on::after{left:23px}
+details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var(--t15);color:var(--muted)}
 .reader{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;animation:fade .2s}
 .reader header{display:flex;align-items:center;gap:8px;padding:calc(var(--safeT) + 10px) 14px 10px;border-bottom:1px solid var(--line)}
 .reader header .ttl{flex:1;font-weight:800}
 .reader .body{flex:1;overflow:auto;padding:22px 20px 40px;max-width:640px;margin:0 auto;width:100%}
 .verse{display:flex;gap:12px;margin:0 0 18px;line-height:1.75;overflow-wrap:anywhere}
 .doha{overflow-wrap:anywhere}
-.verse .no{color:var(--saffron);font-weight:700;font-size:13px;min-width:20px;padding-top:.45em}
+.verse .no{color:var(--saffron);font-weight:700;font-size:var(--t13);min-width:20px;padding-top:.45em}
 .verse .tx{font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;font-weight:500}
 .tel .verse .tx{font-family:"Noto Serif Telugu",serif}
 .verse .alt{font-size:.62em;color:var(--muted);white-space:nowrap}
-.reader .ttl{font-family:"Noto Serif Devanagari","Noto Serif Telugu",Outfit,serif}
+.reader .ttl{font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif}
 .tel .ttl,.tel .doha small{font-family:"Noto Serif Telugu",serif;letter-spacing:0;text-transform:none}
-.doha small{font-size:12px}
-.reader .doha small{letter-spacing:0;text-transform:none;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;font-size:13px}
-.tel .doha small{font-size:14px}
+.doha small{font-size:var(--t13)}
+.reader .doha small{letter-spacing:0;text-transform:none;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;font-size:var(--t13)}
+.tel .doha small{font-size:var(--t15)}
 .doha{text-align:center;margin:8px 0 26px;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;line-height:1.8;color:var(--deep)}
-@media (prefers-color-scheme:dark) and (max-width:0px){.doha{color:#FFB26B}}
-.doha small{display:block;font-family:Outfit;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.doha small{display:block;font-family:var(--font);font-size:var(--t12);letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
 .reader footer{padding:12px 16px calc(var(--safeB) + 12px);border-top:1px solid var(--line);background:var(--card)}
-.seg{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px}
-.seg button{padding:6px 10px;border-radius:9px;font-weight:700;font-size:13px}
-.seg button.on{background:var(--card);box-shadow:var(--shadow)}
 .toast{position:fixed;left:50%;bottom:calc(var(--safeB) + 150px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:90;max-width:90vw;text-align:center;animation:up .25s}
-.code{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:1px;background:var(--soft);padding:10px 14px;border-radius:12px;text-align:center;font-weight:700}
-.list-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.list-item:last-child{border:0}
 .muted{color:var(--muted)}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
-.burst span{position:absolute;font-size:26px;animation:fly 1.4s ease-out forwards}
+.burst span{position:absolute;font-size:var(--t28);animation:fly 1.4s ease-out forwards}
 .center-msg{position:fixed;inset:0;display:grid;place-items:center;z-index:96;pointer-events:none}
-.center-msg div{background:var(--card);padding:22px 28px;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.2);text-align:center;font-weight:800;font-size:20px;animation:pop 1.8s ease forwards}
-.center-msg small{display:block;font-weight:600;font-size:14px;color:var(--muted);margin-top:4px}
+.center-msg div{background:var(--card);padding:22px 28px;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.2);text-align:center;font-weight:800;font-size:var(--t20);animation:pop 1.8s ease forwards}
+.center-msg small{display:block;font-weight:600;font-size:var(--t15);color:var(--muted);margin-top:4px}
 @keyframes fly{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--r));opacity:0}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}12%{transform:scale(1.08);opacity:1}22%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.95) translateY(-10px)}}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
@@ -181,16 +114,10 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:14p
 /* ---- series ---- */
 .series{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--soft)}
 .series i{width:14px;height:2px;background:var(--line);display:inline-block}
-.sstep{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--card);border:1.5px solid var(--line);opacity:.6}
-.sstep.now{border-color:var(--saffron);opacity:1;box-shadow:0 0 0 3px rgba(232,101,15,.15)}
-.sstep.done{background:var(--okSoft);border-color:var(--ok);opacity:1}
-.snext{font-size:12px;font-weight:600;color:var(--muted);margin-left:6px;flex:1;min-width:150px}
 /* ---- reading cards ---- */
-.rtools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
-.rtools2{padding-top:0;border-bottom:1px solid var(--line)}
-.rtools2 .seg button{font-size:12px}
-#rjump{width:auto;max-width:46%;padding:7px 10px;font-size:13px;border-radius:10px;font-family:"Noto Serif Devanagari","Noto Serif Telugu",Outfit,sans-serif}
-.rcount{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+
+#rjump{width:auto;max-width:46%;padding:7px 10px;font-size:var(--t13);border-radius:10px;font-family:"Noto Serif Devanagari","Noto Serif Telugu",var(--font)}
+.rcount{font-size:var(--t13);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .reader .body.cbody{padding:0;max-width:none;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .rprog{height:3px;background:var(--line);flex:none}
 .rprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--saffron2),var(--saffron));transition:width .35s ease}
@@ -199,18 +126,17 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:14p
 .rcard{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:18px 18px 26px;overflow-y:auto}
 .rcard-in{width:100%;max-width:560px;min-height:62%;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 40px rgba(120,60,0,.12);padding:30px 22px 34px;text-align:center;position:relative;display:flex;flex-direction:column;justify-content:center;
   background-image:radial-gradient(circle at 50% -10%,rgba(245,158,43,.16),transparent 55%);transform:scale(.92);opacity:.45;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
-.rcard-in::before,.rcard-in::after{content:"❁";position:absolute;color:var(--saffron2);opacity:.35;font-size:20px}
+.rcard-in::before,.rcard-in::after{content:"❁";position:absolute;color:var(--saffron2);opacity:.35;font-size:var(--t20)}
 .rcard-in::before{top:12px;left:16px}.rcard-in::after{bottom:12px;right:16px}
 .rcard.active .rcard-in{transform:none;opacity:1}
 .rcard.active .ctext{animation:textin .6s cubic-bezier(.2,.8,.2,1) both .08s}
 @keyframes textin{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-.clabel{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--saffron);margin-bottom:16px}
-.tel .clabel{letter-spacing:0;text-transform:none;font-size:14px;font-family:"Noto Serif Telugu",serif}
+.clabel{font-size:var(--t13);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--saffron);margin-bottom:16px}
+.tel .clabel{letter-spacing:0;text-transform:none;font-size:var(--t15);font-family:"Noto Serif Telugu",serif}
 .rcard.long .ctext{font-size:.95em;line-height:1.75}
 .ctext{overflow-wrap:anywhere;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif;font-size:1.18em;line-height:1.9;color:var(--ink);font-weight:500}
 .tel .ctext{font-family:"Noto Serif Telugu",serif}
 .rcard:not(.v) .ctext{color:var(--deep)}
-@media (prefers-color-scheme:dark) and (max-width:0px){.rcard:not(.v) .ctext{color:#FFB26B}.rcard-in{box-shadow:0 18px 40px rgba(0,0,0,.4)}}
 .rcard .inv{font-size:.72em;color:var(--saffron);margin-bottom:6px;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif}
 .rcard .opener{font-size:1.15em;font-weight:700;color:var(--deep);margin-bottom:16px;font-family:"Noto Serif Devanagari","Noto Serif Telugu",serif}
 .reader:not(.is-cards) .inv{text-align:center;font-size:.8em;color:var(--deep);margin-bottom:6px}
@@ -220,87 +146,73 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:14p
 .ctext .alt{font-size:.6em}
 .gv{margin:0 0 .85em}.gv:last-child{margin-bottom:0}
 .gv-end{color:var(--deep);font-weight:600}
-@media (prefers-color-scheme:dark) and (max-width:0px){.gv-end{color:#FFB26B}}
 .rcard.grp{padding:10px 10px 14px}
 .rcard.grp .rcard-in{padding:16px 14px 18px;min-height:0;border-radius:22px}
 .rcard.grp .ctext{font-size:.8em;line-height:1.55}
-.mbtn{position:absolute;top:12px;right:14px;z-index:2;border:1px solid var(--line);background:var(--bg);color:var(--deep);border-radius:999px;padding:5px 12px;font:600 12px Outfit,"Noto Serif Telugu",sans-serif;cursor:pointer}
+.mbtn{position:absolute;top:12px;right:14px;z-index:2;border:1px solid var(--line);background:var(--bg);color:var(--deep);border-radius:999px;padding:5px 12px;font:600 var(--t13) var(--font);cursor:pointer}
 .reader:not(.is-cards) .mbtn{position:static;display:block;margin:0 auto 10px}
 .mean-bg{position:fixed;inset:0;z-index:80;background:rgba(20,14,6,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .mean-in{background:var(--card);width:100%;max-width:640px;max-height:86vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;padding-bottom:var(--safeB)}
 .mean-hd{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .mean-ttl{flex:1;font:700 1.15em "Noto Serif Devanagari","Noto Serif Telugu",serif;color:var(--deep)}
-.mean-hd .seg button{font-size:12px}
-.mean-body{overflow:auto;padding:16px 20px 26px;line-height:1.65;font-size:15px}
-.mean-in.te .mean-body{font-family:"Noto Serif Telugu",serif;font-size:16px;line-height:1.85}
+.mean-hd .seg button{font-size:var(--t13)}
+.mean-body{overflow:auto;padding:16px 20px 26px;line-height:1.65;font-size:var(--t15)}
+.mean-in.te .mean-body{font-family:"Noto Serif Telugu",serif;font-size:var(--t16);line-height:1.85}
 .mean-about{color:var(--muted);margin:0 0 16px}
 .mean-v{display:flex;gap:10px;margin-bottom:14px}.mean-v p{margin:0}
-.mean-no{color:var(--saffron);font-weight:700;white-space:nowrap;font-size:13px;padding-top:2px;min-width:38px}
+.mean-no{color:var(--saffron);font-weight:700;white-space:nowrap;font-size:var(--t13);padding-top:2px;min-width:38px}
 .rcard.grp .gv{margin-bottom:.6em}
 .rcard.grp .opener{margin-bottom:8px;font-size:1.05em}
 .rcard.grp .inv{margin-bottom:2px}
 .tel .rcard.grp .ctext{font-size:.76em;line-height:1.6}
 .reader:not(.is-cards) .verse .gv-end{text-align:center}
 .cnav{display:flex;gap:10px}
-.cnav .btn.line{width:58px;font-size:22px;padding:12px 0}
+.cnav .btn.line{width:58px;font-size:var(--t22);padding:12px 0}
 .cnav .btn.primary{flex:1;padding:15px;transition:background .3s}
 .cnav .btn.primary.finish{background:linear-gradient(135deg,#58C27F,var(--ok))}
 /* ---- motion ---- */
-.wrap.enter .card,.wrap.enter h2,.wrap.enter .banner{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-.top img{animation:glow 4s ease-in-out infinite}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(245,158,43,0))}50%{filter:drop-shadow(0 0 10px rgba(245,158,43,.55))}}
-.ring .ripple{position:absolute;left:50%;top:50%;width:136px;height:136px;margin:-68px 0 0 -68px;border-radius:50%;border:3px solid var(--saffron2);pointer-events:none;animation:ripple .7s ease-out forwards}
-@keyframes ripple{from{transform:scale(1);opacity:.8}to{transform:scale(1.45);opacity:0}}
-.ring.bump .inner{animation:bump .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
-.ring.bump .big{animation:numpop .35s ease-out}
 @keyframes numpop{0%{transform:translateY(8px);opacity:.3}100%{transform:none;opacity:1}}
 .ring.done::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(circle,rgba(88,194,127,.35) 0%,rgba(88,194,127,0) 70%);animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.06);opacity:1}}
 .ring:not(.done) .inner::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;animation:sheen 3.8s ease-in-out infinite}
 .ring .inner{position:relative;overflow:hidden}
 @keyframes sheen{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
-.floater{position:fixed;z-index:80;pointer-events:none;font-weight:800;font-size:26px;color:var(--saffron);text-shadow:0 2px 8px rgba(232,101,15,.35);animation:floatup .9s ease-out forwards}
+.floater{position:fixed;z-index:80;pointer-events:none;font-weight:800;font-size:var(--t28);color:var(--saffron);text-shadow:0 2px 8px rgba(232,101,15,.35);animation:floatup .9s ease-out forwards}
 @keyframes floatup{0%{transform:translate(-50%,0) scale(.7);opacity:0}15%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{transform:translate(-50%,-90px) scale(1);opacity:0}}
-.dots i.today,.dots i.partial-today{animation:tick 1.8s ease-in-out infinite}
 @keyframes tick{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-.dots i.justdone{animation:dotpop .6s cubic-bezier(.3,1.8,.5,1)}
-@keyframes dotpop{0%{transform:scale(.2)}60%{transform:scale(1.6)}100%{transform:scale(1)}}
-.streak{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:12px;padding:5px 9px;border-radius:99px;background:linear-gradient(135deg,#FFE3B3,#FFC27A);color:#9A3A05;margin-right:6px}
+.streak{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:var(--t13);padding:5px 9px;border-radius:99px;background:linear-gradient(135deg,#FFE3B3,#FFC27A);color:#9A3A05;margin-right:6px}
 .streak b{display:inline-block;animation:flicker 1.6s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes flicker{0%,100%{transform:rotate(-4deg) scale(1)}25%{transform:rotate(3deg) scale(1.08)}50%{transform:rotate(-2deg) scale(.96)}75%{transform:rotate(4deg) scale(1.05)}}
-nav.tabs button.on svg{animation:tabpop .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tabpop{0%{transform:scale(.7) translateY(3px)}100%{transform:none}}
-.fab{transition:transform .2s}.fab:active{transform:rotate(90deg) scale(.92)}
-.fam .check{display:inline-block}
-.wrap.enter .fam .check{animation:checkpop .5s cubic-bezier(.3,1.8,.5,1) both;animation-delay:.25s}
 @keyframes checkpop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
 .reader footer .btn.primary{position:relative;overflow:hidden}
 .cnav .btn.primary:not(.finish)::after{display:none}
 .reader footer .btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:250% 100%;animation:sheen 3s ease-in-out infinite}
 .rain{position:fixed;inset:0;pointer-events:none;z-index:94;overflow:hidden}
-.rain span{position:absolute;top:-40px;font-size:24px;animation:fall linear forwards}
+.rain span{position:absolute;top:-40px;font-size:var(--t22);animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
-.center-msg .big{font-size:34px;display:block;margin-bottom:4px}
-.empty img{animation:float 3.5s ease-in-out infinite}
+.center-msg .big{font-size:var(--t34);display:block;margin-bottom:4px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .onb{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;max-width:440px;margin:0 auto;padding:24px 20px}
 .onb .logo{width:112px;height:112px;border-radius:30px;margin:0 auto 18px;box-shadow:0 18px 40px rgba(232,101,15,.3);display:block}
-.onb h1{text-align:center;font-size:30px;margin:0;letter-spacing:-.5px}
+.onb h1{text-align:center;font-size:var(--t28);margin:0;letter-spacing:-.5px}
 .onb .tag{text-align:center;color:var(--muted);margin:8px 0 28px;line-height:1.5}
 .onb .stack{display:flex;flex-direction:column;gap:12px}
-.or{text-align:center;color:var(--muted);font-size:13px;margin:6px 0}
+.or{text-align:center;color:var(--muted);font-size:var(--t13);margin:6px 0}
 </style>
 <link rel="stylesheet" href="jaap.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div id="app"></div>
 <div id="layer"></div>
 
 <script src="sync-core.js"></script>
+<script src="day-core.js"></script>
 <script src="jaap-core.js"></script>
 <script src="jaap.js"></script>
 <script>
@@ -984,12 +896,12 @@ const LS = {
   set(k, v) { try { localStorage.setItem('sk.' + k, JSON.stringify(v)); } catch {} },
 };
 const S = {
-  open: new Set(),
+  page: null, // what is open over the tab: { k: 'sankalp', id } | { k: 'panchang' } | { k: 'settings' }
   family: LS.get('family', null),
   me: LS.get('me', null),
   data: LS.get('data', { members: [], sadhanas: [], logs: [] }),
   outbox: LS.get('outbox', []),
-  held: LS.get('held', []),   // writes the server refused: kept here, shown behind the bell, tried again on request
+  held: LS.get('held', []),   // writes the server refused: kept here, shown in Settings, tried again on request
   script: LS.get('script', 'dev'),
   vsnFull: LS.get('vsnFull', false),
   readMode: LS.get('bookV1') ? LS.get('readMode', 'book') : (LS.set('bookV1', 1), LS.set('readMode', 'book'), 'book'),
@@ -1122,7 +1034,7 @@ async function flush() {
       S.outbox.shift(); LS.set('outbox', S.outbox);
     }
   } catch (e) { S.syncErr = true; } finally { S.flushing = false; renderSync(); }
-  if (heldNow) { toast('An entry could not be saved online. It is safe on this phone — see the bell', 5000); if (!S.form && !S.reader && S.tab !== 'jaap') render(); }
+  if (heldNow) { toast('An entry could not be saved online. It is safe on this phone. Tap your initial to see it', 5000); if (!S.form && !S.reader && S.tab !== 'jaap') render(); }
 }
 async function pull() {
   const c = client(); if (!c || !S.user || !S.family || !navigator.onLine) return;
@@ -1174,17 +1086,8 @@ function tap(id, delta) {
   const completing = delta > 0 && before < s.daily_target && after >= s.daily_target;
   if (completing) dayComplete(s);
   render();
-  const ring = document.querySelector(`.ring[data-id="${id}"]`) || document.querySelector(`.tick[data-id="${id}"]`);
-  if (ring && delta > 0) {
-    if (ring.classList.contains('ring')) ring.classList.add('bump');
-    const rp = document.createElement('span'); rp.className = 'ripple'; ring.appendChild(rp);
-    floatAt(ring, delta === 1 ? '+1' : '+' + delta);
-  }
-  if (completing) {
-    const card = ring && (ring.closest('.srow') || ring.closest('.card'));
-    const todayDot = card && [...card.querySelectorAll('.dots i')][dayStates(s).findIndex((x) => x.d === today())];
-    if (todayDot) todayDot.classList.add('justdone');
-  }
+  const el = document.querySelector(`.tick[data-id="${id}"]`);
+  if (el && delta > 0) floatAt(el, '+' + delta);
 }
 const jaiOf = (s) => ({ devi: 'Jai Mata Di', ganesha: 'Jai Ganesha', vishnu: 'Om Namo Narayanaya' })[kindOf(s).deity] || 'Jai Shri Ram';
 function dayComplete(s) {
@@ -1300,20 +1203,7 @@ function celebrate(title, sub, icon = '') {
   m.innerHTML = `<div>${icon ? `<span class="big">${icon}</span>` : ''}${esc(title)}<small>${esc(sub)}</small></div>`;
   document.body.append(b, m); setTimeout(() => { b.remove(); m.remove(); }, 2200);
 }
-const avatar = (m, size = 38) => `<div class="av" style="background:${esc(m.color)};width:${size}px;height:${size}px">${esc((m.name || '?')[0].toUpperCase())}</div>`;
-const lastFrac = {};
-function ringSvg(frac, done, id) {
-  const r = 80, c = 2 * Math.PI * r, to = c * (1 - Math.min(1, frac));
-  const from = id in lastFrac ? c * (1 - Math.min(1, lastFrac[id])) : c;   // first paint sweeps in from empty
-  lastFrac[id] = frac;
-  return `<svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>
-  <circle class="prog" data-to="${to}" cx="84" cy="84" r="${r}" fill="none" stroke="${done ? 'var(--ok)' : 'var(--saffron)'}" stroke-width="7" stroke-linecap="round"
-   stroke-dasharray="${c}" stroke-dashoffset="${from}" style="transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)"/></svg>`;
-}
-function animateRings() {
-  requestAnimationFrame(() => requestAnimationFrame(() =>
-    document.querySelectorAll('circle.prog').forEach((el) => el.setAttribute('stroke-dashoffset', el.dataset.to))));
-}
+const avatar = (m, size = 38) => `<div class="av" style="--c:${esc(m.color)};width:${size}px;height:${size}px">${esc((m.name || '?')[0].toUpperCase())}</div>`;
 // consecutive completed days up to today (or yesterday, if today isn't done yet)
 function streakOf(s) {
   const st = dayStates(s).filter((x) => x.st !== 'excused' && x.st !== 'future' && x.st !== 'off');
@@ -1346,82 +1236,97 @@ const standalone = () => matchMedia('(display-mode: standalone)').matches || nav
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const pushOn = () => pushSupported() && Notification.permission === 'granted' && LS.get('pushOn', false);
 
+// ------------------------------------------------------------------ icons and small parts
+const IC = {
+  plus: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3L5.500 10l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.500 1.500l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  left: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  right: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  minus: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+};
+const CUT = 'var(--tabcut)';
+const TAB_ICON = {
+  today: `<circle cx="12.5" cy="12.5" r="10.5" fill="currentColor"/><path d="M8 12.8l3.2 3.2 6-6.8" fill="none" stroke="${CUT}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  jaap: '<circle cx="12.5" cy="14" r="8.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="0.1 5.24" stroke-linecap="round"/><circle cx="12.5" cy="3.8" r="2.6" fill="currentColor"/>',
+  history: `<rect x="2.5" y="4" width="20" height="18.5" rx="4.5" fill="currentColor"/><path d="M5.5 10h14" stroke="${CUT}" stroke-width="2"/><path d="M8 2v4M17 2v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
+};
+const plain = (x) => String(x).replace(/ · /g, ', ');
+const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const dMonth = (d) => fmt(d, { day: 'numeric', month: 'long' });
+const dLong = (d) => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+const sw = (on, act, label) => `<button class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" data-act="${act}" aria-label="${label}"></button>`;
+const navRow = (act, id, t, s, extra = '') => `<button class="cell nav" data-act="${act}"${id ? ` data-id="${esc(id)}"` : ''}>${extra}<span class="tx"><span class="t1">${t}</span>${s ? `<span class="t2">${s}</span>` : ''}</span>${IC.chev}</button>`;
+
 // ------------------------------------------------------------------ render
 let lastHtml = '';
 function render() {
   const app = document.getElementById('app');
-  if (!S.user || !S.family || !S.me || !me()) { app.innerHTML = onboarding(); return; }
-  const body = S.tab === 'today' ? viewToday() : S.tab === 'jaap' ? Jaap.view() : S.tab === 'history' ? viewHistory() : viewSettings();
+  if (!S.user || !S.family || !S.me || !me()) { lastHtml = ''; app.innerHTML = onboarding(); return; }
+  if (S.page && S.page.k === 'sankalp' && !S.data.sadhanas.some((s) => s.id === S.page.id)) S.page = null;
+  const pg = S.page;
+  const body = pg ? (pg.k === 'sankalp' ? viewSankalp(pg.id) : pg.k === 'panchang' ? viewPanchang() : viewSettings())
+    : S.tab === 'jaap' ? topBar(false) + bigTitle('Naam Jaap', dLong(today())) + Jaap.view() : S.tab === 'history' ? viewHistory() : viewToday();
   const enter = S.enter; S.enter = false;
-  { const ib = document.getElementById('inbox'); if (ib) ib.innerHTML = inboxHtml(); }
-  const html = `<div class="wrap${enter ? ' enter' : ''}">${header()}${body}</div>
-  ${S.tab === 'today' || S.tab === 'history' ? `<button class="fab" data-act="new" aria-label="New sadhana">+</button>` : ''}
-  <nav class="tabs"><div class="in">
-    ${tabBtn('today', 'Today', '<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>')}
-    ${tabBtn('jaap', 'Jaap', '<circle cx="12" cy="13" r="7.5" stroke-dasharray="0.1 3.3"/><circle cx="12" cy="4.2" r="1.3" fill="currentColor"/>')}
-    ${tabBtn('history', 'Sadhanas', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>')}
-    ${tabBtn('settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')}
-  </div></nav>`;
-  // on the Jaap tab a background sync must not redraw an unchanged screen (it would restart the charts)
-  if (S.tab === 'jaap' && !enter && html === lastHtml && app.firstChild) return;
+  const html = `<div class="wrap${enter ? ' enter' : ''}">${body}</div>
+  <nav class="tabs" aria-label="Sections">${tabBtn('today', 'Today')}${tabBtn('jaap', 'Jaap')}${tabBtn('history', 'Sankalps')}</nav>`;
+  // a background sync must not redraw an unchanged screen: it would restart charts and drop what is being typed
+  if (!enter && html === lastHtml && app.firstChild) { renderSync(); return; }
   lastHtml = html; app.innerHTML = html;
   Jaap.afterRender();
-  if (S.tab === 'settings') showAppVersion();
-  if (enter) app.querySelectorAll('.wrap > .card, .wrap > h2, .wrap > .banner').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
-  animateRings();
+  if (pg && pg.k === 'settings') showAppVersion();
 }
-const tabBtn = (id, label, path) => `<button class="${S.tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>${label}</button>`;
-function header() {
-  const h = new Date().getHours();
-  const greet = h < 5 ? 'Brahma muhurta' : h < 12 ? 'Suprabhatam' : h < 17 ? 'Namaste' : 'Shubh sandhya';
-  const dstk = S.tab === 'today' ? dayStreak() : 0;
-  return `<div class="top"><img src="icons/icon-192.png" alt="">
-    <div class="tt"><h1>${S.tab === 'today' ? greet : S.tab === 'jaap' ? 'Naam Jaap' : S.tab === 'history' ? 'Sadhanas' : 'Settings'}</h1>
-    <div class="sub">${S.tab === 'today' ? esc(me().name) + ' · ' : ''}${fmt(today(), { weekday: 'short', day: 'numeric', month: 'long' })}<span class="sync" id="sync">${syncHtml()}</span></div></div>
-    ${S.tab === 'today' ? `<div class="dstreak" title="Days in a row with every sankalp done"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFB93E" d="M12 2c1 3.5 5.5 6.2 5.5 11.3A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.7c0-2.4 1.3-4 2.5-5 .1 1.6.8 2.8 2 3.4C11 8.6 11.4 5 12 2z"/></svg><b>${dstk}</b> day streak</div>` : ''}${bellHtml()}</div>`;
+const tabBtn = (id, label) => `<button class="${S.tab === id ? 'on' : ''}"${S.tab === id && !S.page ? ' aria-current="page"' : ''} data-act="tab" data-id="${id}"><svg viewBox="0 0 25 25" aria-hidden="true">${TAB_ICON[id]}</svg>${label}</button>`;
+
+// Pages open over a tab: one sankalp, the panchang, settings. The phone's back gesture closes them.
+function openPage(p) {
+  if (!S.page) { S.backY = scrollY; try { history.pushState({ page: 1 }, ''); } catch {} }
+  S.page = p; S.calOff = 0; S.enter = true; render(); scrollTo(0, 0);
+}
+function closePage() { if (history.state && history.state.page) history.back(); else leavePage(); }
+function leavePage() { if (!S.page) return; S.page = null; S.calOff = 0; S.enter = true; render(); scrollTo(0, S.backY || 0); }
+window.addEventListener('popstate', leavePage);
+
+function topBar(add = true) {
+  const n = notices().length;
+  return `<div class="bar"><span class="grow"></span>
+    ${add ? `<button class="rbtn" data-act="new" aria-label="New sankalp">${IC.plus}</button>` : ''}
+    <button class="rbtn me" style="--c:${esc(me().color)}" data-act="settings" aria-label="Settings${n ? ` and ${many(n, 'notice')}` : ' and notices'}">${esc((me().name || '?')[0].toUpperCase())}${n ? `<span class="badge">${n}</span>` : ''}</button></div>`;
+}
+const pageBar = (right = '') => `<div class="bar"><button class="rbtn" data-act="page-back" aria-label="Back">${IC.back}</button><span class="grow"></span>${right}</div>`;
+const bigTitle = (t, sub, cls = '') => `<header class="big ${cls}"><h1>${t}</h1><p>${sub}</p><p class="sync" id="sync" role="status">${syncHtml()}</p></header>`;
+
+// Days on which a sankalp counts: inside its span, not an off or excused day, and not after it restarted or stopped.
+function countsOn(s, d, ends) {
+  const k = diff(s.start_date, d);
+  if (k < 0 || k >= span(s) || exc(s).includes(d) || offDay(s, d) || s.status === 'queued') return false;
+  if (s.status !== 'broken' && s.status !== 'stopped') return true;
+  if (!ends.has(s.id)) ends.set(s.id, DayCore.lastDay(s.status, dayStates(s)));
+  const e = ends.get(s.id); return !!e && d <= e;
 }
 // consecutive days on which every sankalp running that day was completed (today counts once it is done)
 function dayStreak() {
-  const t = today(), mine = S.data.sadhanas.filter((s) => s.member_id === S.me && s.status !== 'queued');
+  const t = today(), mine = S.data.sadhanas.filter((s) => s.member_id === S.me), ends = new Map();
   let n = 0;
   for (let i = 0; i < 400; i++) {
-    const d = addDays(t, -i);
-    const on = mine.filter((s) => diff(s.start_date, d) >= 0 && diff(s.start_date, d) < span(s) && !exc(s).includes(d) && !offDay(s, d));
+    const d = addDays(t, -i), on = mine.filter((s) => countsOn(s, d, ends));
     if (!on.length) { if (i === 0) continue; break; }
-    const all = on.every((s) => logOf(s.id, d) >= targetOn(s, d));
-    if (!all) { if (i === 0) continue; break; }
+    if (!on.every((s) => logOf(s.id, d) >= targetOn(s, d))) { if (i === 0) continue; break; }
     n++;
   }
   return n;
 }
-function bellHtml() {
-  const n = S.user && S.me ? notices().length : 0;
-  return `<button class="bell${n ? ' has' : ''}" data-act="inbox" aria-label="Notifications${n ? ` (${n})` : ''}">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
-    ${n ? `<span class="badge">${n}</span>` : ''}</button>`;
-}
-function inboxHtml() {
-  const list = notices();
-  return `<div class="mean-in" role="dialog" aria-label="Notifications">
-    <div class="mean-hd"><div class="mean-ttl" style="font-family:inherit">Notifications</div><button class="btn sm line" data-act="inbox-close" aria-label="Close">✕</button></div>
-    <div class="mean-body">${list.length ? list.join('') : `<div class="note-empty">🙏<br>All clear. Nothing needs your attention.</div>`}</div></div>`;
-}
-function openInbox() {
-  document.getElementById('inbox')?.remove();
-  const d = document.createElement('div'); d.id = 'inbox'; d.className = 'mean-bg'; d.dataset.act = 'inbox-close';
-  d.innerHTML = inboxHtml(); document.body.appendChild(d);
-}
+// Shown only when something is waiting or wrong; "saved" needs no words.
 function syncHtml() {
-  if (!navigator.onLine) return `<span class="dot off"></span>Offline`;
-  if (S.outbox.length || S.flushing) return `<span class="dot wait"></span>Saving`;
-  if (S.syncErr) return `<span class="dot off"></span>Retry`;
-  if (S.held.length) return `<span class="dot off"></span>${S.held.length} not saved`;
-  return `<span class="dot"></span>Synced`;
+  if (!navigator.onLine) return `<span class="dot off"></span>Offline. Entries are kept on this phone`;
+  if (S.held.length) return `<span class="dot bad"></span>${S.held.length} not saved`;
+  if (S.outbox.length && S.syncErr) return `<span class="dot off"></span>${S.outbox.length} waiting to be sent`;
+  if (S.syncErr) return `<span class="dot off"></span>Can’t reach the server`;
+  return '';
 }
-function renderSync() { const el = document.getElementById('sync'); if (el) el.innerHTML = syncHtml(); }
+function renderSync() { const el = document.getElementById('sync'); if (el) { const h = syncHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
 
-// Notices (a sankalp restarted after a missed day, or a missed day to resolve) live behind the bell, not on Today
+// Notices (a sankalp restarted after a missed day, a missed day to resolve, an entry not saved) wait in Settings, not on Today
 function heldLabel({ op }) {
   const r = op.row || {}, sd = S.data.sadhanas.find((x) => x.id === (r.sadhana_id || r.id || op.id));
   if (op.table === 'sk_logs') return `${sd ? sd.title : 'A practice'} · ${fmt(r.log_date)} · ${r.count}`;
@@ -1459,10 +1364,11 @@ function notices() {
   });
   return out;
 }
-// ------------------------------------------------------------------ muhūrta / pañchāṅga card
+// ------------------------------------------------------------------ panchang
 const pcT = (d) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?([ap])\.?m\.?/i, (m, x) => ' ' + x.toLowerCase() + 'm');
 const pcHM = (d) => pcT(d).replace(/ [ap]m$/, '');
-const pcW = (w) => `${pcHM(w.start)}–${pcT(w.end)}`;
+// "3:04 to 4:27 pm", and both halves in full when it crosses noon or midnight
+const pcW = (w) => { const a = pcT(w.start), b = pcT(w.end); return `${a.slice(-2) === b.slice(-2) ? pcHM(w.start) : a} to ${b}`; };
 function janmaIdx() { const v = LS.get('janma', null); if (v !== null) return +v; return /balendu/i.test((me() || {}).name || '') ? 20 : -1; }
 function panchangNow() {
   if (!window.Panchang || !window.Astronomy) return null;
@@ -1471,336 +1377,224 @@ function panchangNow() {
   if (c && c.j === janmaIdx() && now - c.at < 60000 && now < c.p.tithi.end && now < c.p.nak.end) return c.p;
   try { const p = Panchang.compute(now, Panchang.LOC, janmaIdx()); S.pc = { at: now.getTime(), p, j: janmaIdx() }; return p; } catch (e) { console.warn(e); return null; }
 }
+// This day's own Brahma muhurta: after sunrise panchangNow() already gives tomorrow's.
+function brahmaToday(p) {
+  if (!p.brahmaTomorrow) return p.brahma;
+  const k = p.sunrise.getTime(); if (S.bt && S.bt.k === k) return S.bt.w;
+  try { const w = Panchang.compute(new Date(k - 3 * 36e5), Panchang.LOC, -1).brahma; S.bt = { k, w }; return w; } catch { return null; }
+}
+const till = (d) => `${iso(d) === today() ? '' : 'tomorrow '}${pcT(d)}`;
+function inWords(ms) { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; }
 function pcNext(p) {
   const now = Date.now();
-  const ev = [['Brahma muhūrta', p.brahma.start, 'br'], ['Prātaḥ sandhyā', p.pratah.start, 'ok'], ['Sāyam sandhyā', p.sayam.start, 'warn'],
-    ['Rāhu kālam', p.rahu.start, 'bad'], ['Abhijit', p.abhijit.start, 'ok']].filter((x) => x[1].getTime() > now).sort((a, b) => a[1] - b[1]);
-  return ev[0] || null;
+  return [['Brahma muhūrta', p.brahma.start], ['Prātaḥ sandhyā', p.pratah.start], ['Sāyam sandhyā', p.sayam.start], ['Rāhu kālam', p.rahu.start], ['Abhijit', p.abhijit.start]]
+    .filter((x) => x[1].getTime() > now).sort((a, b) => a[1] - b[1])[0] || null;
 }
-function pcLeft(d) { let s = Math.max(0, Math.floor((d.getTime() - Date.now()) / 1000)); const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60; return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
-function muhurtaCard() {
-  const p = panchangNow(); if (!p) return '';
-  const now = new Date(), open = LS.get('pcOpen', false), tel = S.script === 'tel';
-  const isNow = (w) => now >= w.start && now < w.end;
-  const year = `${tel ? `శ్రీ ${p.year.te} నామ సంవత్సరం` : `Śrī ${p.year.name} nāma saṁvatsaram`}`;
-  const cur = [['Rāhu kālam', p.rahu], ['Yamagaṇḍa', p.yama], ['Gulika', p.gulika], ['Dur muhūrta', p.dur.find(isNow)], ['Abhijit', p.abhijit], ['Brahma muhūrta', p.brahma], ['Sāyam sandhyā', p.sayam]].find((x) => x[1] && isNow(x[1]));
-  const nx = pcNext(p);
-  const head = `<div class="pc-year">${year}</div>`;
-  if (!open) {
-    return `<button class="pc pc-min" data-act="pc-toggle" aria-expanded="false" id="pc">
-      ${head}
-      <div class="pc-mrow"><div><div class="pc-tithi">${p.tithi.name}</div><div class="pc-sub">${p.masa} · ${p.paksha} · ${p.nak.name}</div></div>
-        <div class="pc-br"><span>Brahma${p.brahmaTomorrow ? ' · tmrw' : ''}</span><b>${pcT(p.brahma.start)}</b></div></div>
-      <div class="pc-strip">${cur ? `<span class="pc-now ${/Abhijit|Brahma/.test(cur[0]) ? 'ok' : 'bad'}">● ${cur[0]} now · till ${pcT(cur[1].end)}</span>` : nx ? `<span class="pc-now ${nx[2]}">● ${nx[0]} in <b id="pc-cd" data-t="${nx[1].getTime()}">${pcLeft(nx[1])}</b></span>` : ''}
-        <span class="pc-more">Muhūrta <svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></button>`;
-  }
-  // timeline: from today's Brahma muhūrta to tomorrow's sunrise
-  const t0 = p.brahmaTomorrow ? p.sunrise.getTime() - (p.brahma.end - p.brahma.start) * 2.5 : p.brahma.start.getTime(), t1 = p.pratah.end.getTime();
-  const pos = (d) => Math.max(0, Math.min(100, ((d.getTime ? d.getTime() : d) - t0) / (t1 - t0) * 100));
-  const seg = (w, c) => `<i class="${c}" style="left:${pos(w.start)}%;width:${Math.max(1.5, pos(w.end) - pos(w.start))}%"></i>`;
-  const rows = [
-    ['dot-y', 'Nakṣatra', `${p.nak.name} · till ${pcT(p.nak.end)}`],
-    ['dot-g', 'Yoga', `${p.yoga.name} · till ${pcT(p.yoga.end)}`],
-    ['dot-g', 'Karaṇa', `${p.karana.name} · till ${pcT(p.karana.end)}`],
-    ['dot-r', 'Rāhu kālam', pcW(p.rahu), isNow(p.rahu)],
-    ['dot-r', 'Yamagaṇḍa', pcW(p.yama), isNow(p.yama)],
-    ['dot-r', 'Gulika', pcW(p.gulika), isNow(p.gulika)],
-    ['dot-ok', 'Abhijit', pcW(p.abhijit), isNow(p.abhijit)],
-    ['dot-y', 'Dur muhūrta', p.dur.map(pcW).join('<br>'), p.dur.some(isNow)],
-  ];
-  const ji = janmaIdx();
-  return `<div class="pc pc-full" id="pc">
-    <button class="pc-close" data-act="pc-toggle" aria-label="Collapse" aria-expanded="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="pc-k">Brahma muhūrta · ${p.brahmaTomorrow ? 'tomorrow' : 'today'}</div>
-    <div class="pc-top"><div><div class="pc-big">${pcHM(p.brahma.start)}</div><div class="pc-to">to ${pcT(p.brahma.end)}</div></div>
-      <div class="pc-sand"><div><i class="dot-ok"></i>Prātaḥ<b>${pcW(p.pratah)}</b></div><div><i class="dot-r"></i>Sāyam<b>${pcW(p.sayam)}</b></div></div></div>
-    <div class="pc-bar">${seg(p.sayam, 'sy')}${seg(p.brahma, 'bm')}${seg(p.pratah, 'pr')}<b style="left:${pos(now)}%"></b></div>
-    ${nx ? `<div class="pc-cd"><i class="${nx[2] === 'ok' ? 'dot-ok' : nx[2] === 'br' ? 'dot-y' : 'dot-r'}"></i>${nx[0].replace(' sandhyā', '')} in <b id="pc-cd" data-t="${nx[1].getTime()}">${pcLeft(nx[1])}</b></div>` : ''}
-    <div class="pc-yr">${head}${tel ? '' : `<div class="pc-yte">శ్రీ ${p.year.te} నామ సంవత్సరం</div>`}</div>
-    <div class="pc-k">${p.masa} · ${p.paksha}</div>
-    <div class="pc-tithi big">${p.tithi.name}</div><div class="pc-sub">Tithi till ${pcT(p.tithi.end)}</div>
-    <div class="pc-rows">${rows.map(([d, l, v, on]) => `<div class="${on ? 'on' : ''}"><span><i class="${d}"></i>${l}</span><b>${v}${on ? ' · now' : ''}</b></div>`).join('')}</div>
-    <div class="pc-foot"><span>Sunrise ${pcT(p.sunrise)} · Sunset ${pcT(p.sunset)}</span><span>${p.loc.label}</span></div>
-    ${p.tara ? `<label class="pc-tara"><div><b>Tārā ${p.tara.n} of 9 · ${p.tara.name}</b> <em class="${p.tara.tone}">${p.tara.tag}</em></div>
-      <div>From ${p.tara.from} · next ${p.tara.next}</div>
-      <select data-act="janma" aria-label="Your janma nakshatra">${Panchang.NAK.map((n, i) => `<option value="${i}" ${i === ji ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
-      : `<label class="pc-tara"><div><b>Tārābalam</b> — choose your janma nakṣatra</div><select data-act="janma" aria-label="Your janma nakshatra"><option value="-1">Choose…</option>${Panchang.NAK.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select></label>`}
-  </div>`;
+function viewPanchang() {
+  const p = panchangNow(); if (!p) return pageBar() + bigTitle('Panchang', 'Not available right now');
+  const now = new Date(), tel = S.script === 'tel', nx = pcNext(p), ji = janmaIdx();
+  const row = (k, v, w) => { const on = w && now >= w.start && now < w.end; return `<div class="cell kv${on ? ' on' : ''}"><span>${k}</span><b>${v}${on ? ', now' : ''}</b></div>`; };
+  const win = (k, w) => row(k, pcW(w), w);
+  return pageBar() + bigTitle('Panchang', `${p.loc.label}, ${dLong(today())}`)
+    + `<p class="lede">Śrī ${p.year.name} nāma saṁvatsaram${tel ? `<br><span lang="te">శ్రీ ${p.year.te} నామ సంవత్సరం</span>` : ''}<br>${p.masa}, ${p.paksha}</p>
+    ${nx ? `<div class="group"><div class="cell kv"><span>Next, ${nx[0]}</span><b>in ${inWords(nx[1] - now)}</b></div></div>` : ''}
+    <h2>Today</h2><div class="group">${row('Tithi', `${p.tithi.name}<small>until ${till(p.tithi.end)}</small>`)}${row('Nakṣatra', `${p.nak.name}<small>until ${till(p.nak.end)}</small>`)}${row('Yoga', `${p.yoga.name}<small>until ${till(p.yoga.end)}</small>`)}${row('Karaṇa', `${p.karana.name}<small>until ${till(p.karana.end)}</small>`)}${row('Sunrise', pcT(p.sunrise))}${row('Sunset', pcT(p.sunset))}</div>
+    <h2>Good for practice</h2><div class="group">${win(`Brahma muhūrta${p.brahmaTomorrow ? ', tomorrow' : ''}`, p.brahma)}${win('Prātaḥ sandhyā', p.pratah)}${win('Abhijit', p.abhijit)}${win('Sāyam sandhyā', p.sayam)}</div>
+    <h2>Usually avoided for new beginnings</h2><div class="group">${win('Rāhu kālam', p.rahu)}${win('Yamagaṇḍa', p.yama)}${win('Gulika', p.gulika)}${p.dur.map((w) => win('Dur muhūrta', w)).join('')}</div>
+    <h2>Tārābalam</h2><div class="group"><label class="cell kv pick"><span>Your birth star</span><b>${ji >= 0 ? Panchang.NAK[ji] : 'Choose'}</b>${IC.chev}<select data-act="janma" aria-label="Your birth star">${ji >= 0 ? '' : '<option value="-1">Choose</option>'}${Panchang.NAK.map((n, i) => `<option value="${i}" ${i === ji ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${p.tara ? row(`${p.tara.name}, ${p.tara.n} of 9`, p.tara.tag) + row('Next', p.tara.next) : ''}</div>`;
 }
-function paintPc() { const el = document.getElementById('pc'); if (el && S.tab === 'today' && !S.reader) el.outerHTML = muhurtaCard(); }
-setInterval(() => {
-  const cd = document.getElementById('pc-cd');
-  if (cd) { const t = +cd.dataset.t; if (t <= Date.now()) { S.pc = null; paintPc(); } else cd.textContent = pcLeft(new Date(t)); }
-  if (new Date().getSeconds() === 0) paintPc();
-}, 1000);
-document.addEventListener('change', (e) => { const el = e.target.closest('[data-act="janma"]'); if (el) { LS.set('janma', +el.value); S.pc = null; paintPc(); } });
-window.addEventListener('load', () => { if (S.tab === 'today') { S.pc = null; paintPc(); if (!document.getElementById('pc')) render(); } });
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-act="janma"]'); if (el) { LS.set('janma', +el.value); S.pc = null; render(); } });
+window.addEventListener('load', () => { S.pc = null; if (S.tab === 'today' && !S.form && !S.reader) render(); });
+// the line for "now" moves once a minute
+setInterval(() => { if (document.visibilityState === 'visible' && new Date().getSeconds() < 5 && !S.form && !S.reader && !S.japa && (S.page ? S.page.k === 'panchang' : S.tab === 'today')) render(); }, 5000);
 
+// ------------------------------------------------------------------ Today: the day as one line
+function tickBtn(s, c) {
+  const done = c >= s.daily_target, multi = s.daily_target > 1, C = 2 * Math.PI * 12.5, f = Math.min(1, c / s.daily_target);
+  const g = done ? '<circle cx="14" cy="14" r="13.5" class="f"/><path d="M8.5 14.5l3.7 3.7 7.3-8.200" class="k"/>'
+    : multi ? `<circle cx="14" cy="14" r="12.5" class="t"/>${c ? `<circle cx="14" cy="14" r="12.5" class="p" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 14 14)"/>` : ''}<text x="14" y="18.500" text-anchor="middle">${c}</text>`
+    : '<circle cx="14" cy="14" r="12.5" class="o"/>';
+  const label = done ? `${esc(s.title)}, done${multi ? '' : '. Undo'}` : multi ? `Add one ${esc(s.unit)} to ${esc(s.title)}, ${c} of ${s.daily_target} done` : `Mark ${esc(s.title)} done`;
+  return `<button class="tick${done ? ' done' : ''}" data-act="tick" data-id="${s.id}" aria-label="${label}"><svg viewBox="0 0 28 28" aria-hidden="true">${g}</svg></button>`;
+}
+function practiceRow(s, t) {
+  const c = logOf(s.id, t), done = c >= s.daily_target, k = kindOf(s), multi = s.daily_target > 1;
+  const meta = [multi ? `${c} of ${s.daily_target} ${esc(s.unit)}s` : `day ${dayNo(s, t)} of ${s.total_days}`, esc(partsLabel(s))].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase());
+  const go = done ? '' : s.unit === 'mala' ? ['japa', 'Count'] : k.reader ? ['read', 'Read'] : '';
+  return `<div class="srow${done ? ' done' : ''}" data-id="${s.id}">${tickBtn(s, c)}<button class="tx" data-act="open" data-id="${s.id}"><span class="t1">${esc(s.title)}</span><span class="t2">${meta}</span></button>${go ? `<button class="go" data-act="${go[0]}" data-id="${s.id}" aria-label="${go[1]} ${esc(s.title)}">${go[1]}</button>` : ''}</div>`;
+}
 function viewToday() {
-  const t = today();
-  const mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
-  const running = mine.filter((s) => isDue(s, t));
-  const upcoming = mine.filter((s) => isUpcoming(s, t) || (isRunning(s, t) && offDay(s, t)));
-  let html = '';
+  const t = today(), now = new Date(), mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
+  const due = mine.filter((s) => isDue(s, t)), kept = due.filter((s) => logOf(s.id, t) >= s.daily_target);
+  const upcoming = mine.filter((s) => isUpcoming(s, t) || (isRunning(s, t) && offDay(s, t)))
+    .map((s) => ({ s, at: isRunning(s, t) ? nextOn(s, t) : s.start_date })).sort((a, b) => a.at.localeCompare(b.at));
+  const p = panchangNow();
+  const sub = [dMonth(t), p ? `${p.tithi.name} until ${till(p.tithi.end)}` : '', due.length ? (kept.length === due.length ? 'all done' : `${kept.length} of ${due.length} done`) : ''].filter(Boolean).join(', ');
+  let html = topBar() + bigTitle(fmt(t, { weekday: 'long' }), sub);
   if (!standalone() && !LS.get('installDismissed', false)) {
-    html += `<div class="banner"><b>📲 Install Sankalp</b>Put it on your home screen — opens full screen and is needed for reminders on iPhone.
-      <div class="actions"><button class="btn primary sm" data-act="install">Install app</button><button class="btn line sm" data-act="install-later">Not now</button></div></div>`;
+    html += `<div class="banner"><b>Install Sankalp</b>Put it on your home screen. It opens full screen, and reminders on iPhone need it.
+      <div class="actions"><button class="btn primary sm" data-act="install">Install app</button><button class="btn sm" data-act="install-later">Not now</button></div></div>`;
   } else if (!pushOn() && !LS.get('pushDismissed', false)) {
-    html += `<div class="banner"><b>🔔 Turn on reminders</b>${isIOS && !standalone()
-      ? 'On iPhone, first tap <b style="display:inline">Share → Add to Home Screen</b>, open Sankalp from the home screen, then enable here.'
-      : 'Get a nudge at your chosen time, and know when your brother finishes his paath.'}
-      <div class="actions"><button class="btn primary sm" data-act="push">Enable</button><button class="btn line sm" data-act="push-later">Later</button></div></div>`;
+    html += `<div class="banner"><b>Turn on reminders</b>${isIOS && !standalone()
+      ? 'On iPhone, first tap Share, then Add to Home Screen. Open Sankalp from there and turn them on.'
+      : 'Get a nudge at your chosen time, and know when someone in the family finishes their paath.'}
+      <div class="actions"><button class="btn primary sm" data-act="push">Turn on</button><button class="btn sm" data-act="push-later">Later</button></div></div>`;
   }
-  if (!running.length && !upcoming.length) {
+  if (!due.length && !upcoming.length) {
     html += `<div class="card empty"><img src="icons/icon-192.png" alt=""><h3>Begin a sankalp</h3>
-      <p>Pick a sadhana, choose how many days, and a start day — Tuesday or Saturday is traditional for Hanumanji.</p>
-      <button class="btn primary" data-act="new">Start Hanuman Chalisa</button></div>`;
+      <p>Pick a practice, choose how many days, and a start day. Tuesday and Saturday are traditional for Hanumanji.</p>
+      <button class="btn primary" data-act="new">Choose a practice</button></div>`;
   }
-  html += muhurtaCard();
-  if (running.length) html += summaryCard(running, t) + weekStrip(mine, t);
-  // group by reminder time, earliest first; no reminder = Anytime
-  const groups = {};
-  running.slice().sort((x, y) => (x.reminder_time || '99').localeCompare(y.reminder_time || '99')).forEach((s) => {
-    const key = s.reminder_time ? s.reminder_time.slice(0, 5) : 'any'; (groups[key] = groups[key] || []).push(s);
+  // the line
+  const at = (hhmm) => { const d = parse(t), [h, m] = hhmm.split(':').map(Number); d.setHours(h, m); return d.getTime(); };
+  const w = (name, x, tone) => (x ? { name, tone, start: x.start.getTime(), end: x.end.getTime() } : null);
+  const open = due.filter((s) => logOf(s.id, t) < s.daily_target);
+  const rows = DayCore.line({
+    now: now.getTime(), sunrise: p ? p.sunrise.getTime() : null, sunset: p ? p.sunset.getTime() : null,
+    moments: p ? [w('Brahma muhūrta', brahmaToday(p), 'good'), w('Abhijit', p.abhijit, 'good'), w('Rāhu kālam', p.rahu, 'avoid')].filter(Boolean) : [],
+    practices: due.map((s) => ({ id: s.id, at: s.reminder_time ? at(s.reminder_time.slice(0, 5)) : null })),
+    nudges: [...new Set(open.filter((s) => s.nudge_time).map((s) => s.nudge_time.slice(0, 5)))].map(at),
   });
-  Object.entries(groups).forEach(([key, ss]) => {
-    const h = key === 'any' ? null : +key.slice(0, 2);
-    const label = key === 'any' ? 'Anytime' : `${h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening'} · ${hm(key)}`;
-    const dn = ss.filter((s) => logOf(s.id, t) >= s.daily_target).length;
-    html += `<div class="pgroup"><div class="ghead"><b>${label}</b><span>${dn === ss.length ? 'All done 🙏' : `${dn} of ${ss.length}`}</span></div>
-      <div class="glist">${ss.map((s) => todayRow(s, t)).join('')}</div></div>`;
-  });
+  const byId = new Map(due.map((s) => [s.id, s]));
+  html += `<div class="dayline" role="list">${rows.map((r) => {
+    const time = pcT(new Date(r.at)), rail = `<i class="rail r-${r.rail}"></i>`;
+    if (r.kind === 'practice') return `<div class="ln pr" role="listitem"><span class="tm">${r.showTime ? (r.any ? 'Any time' : time) : ''}</span>${rail}${practiceRow(byId.get(r.id), t)}</div>`;
+    if (r.kind === 'now') return `<div class="ln now" role="listitem" aria-label="Now, ${time}"><span class="tm">${time}</span>${rail}<span class="rule"></span></div>`;
+    const end = r.end ? new Date(r.end) : null;
+    const say = r.kind === 'nudge' ? '<b>Nudge</b> if anything is open' : r.live ? `<b>${r.name}</b> until ${pcT(end)}` : `<b>${r.name}</b>${end ? ` to ${time.slice(-2) === pcT(end).slice(-2) ? pcHM(end) : pcT(end)}` : ''}`;
+    const cls = `${r.past ? ' past' : ''}${r.live ? ' live ' + r.tone : ''}`;
+    return r.kind === 'nudge' ? `<div class="ln" role="listitem"><span class="tm">${time}</span>${rail}<span class="say">${say}</span></div>`
+      : `<div class="ln${cls}" role="listitem"><span class="tm">${time}</span>${rail}<button class="say" data-act="panchang">${say}</button></div>`;
+  }).join('')}</div>`;
   if (upcoming.length) {
-    html += `<div class="pgroup"><div class="ghead"><b>${upcoming.some((s) => isRunning(s, t)) ? 'Coming up' : 'Starting soon'}</b></div><div class="glist">${upcoming.map((s) => {
-      const on = isRunning(s, t), at = on ? nextOn(s, t) : s.start_date, n = diff(t, at);
-      const meta = on ? `Next ${fmt(at, { weekday: 'short', day: 'numeric', month: 'short' })} · ${doneCount(s)} of ${s.total_days} done`
-        : `Begins ${fmt(s.start_date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${wkOf(s) ? `${s.total_days} times · every ${weekdayNames(wkOf(s))}` : `${s.total_days} days`}`;
-      return `<div class="srow"><div class="srow-top"><span class="tick" aria-hidden="true"></span>
-        <div class="srow-t" data-act="edit" data-id="${s.id}"><div class="srow-n">${esc(s.title)}</div><div class="srow-m">${meta}</div></div>
-        <span class="stag ${n === 1 ? 'soon' : ''}">${n === 1 ? 'Tomorrow' : 'In ' + n + ' days'}</span></div></div>`; }).join('')}</div></div>`;
+    html += `<h2>Coming up</h2><div class="group">${upcoming.map(({ s, at: d }) => {
+      const n = diff(t, d), when = n === 1 ? 'Tomorrow' : fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+      return navRow('open', s.id, esc(s.title), isRunning(s, t) ? `${when}, ${doneCount(s)} of ${s.total_days} done` : `Begins ${n === 1 ? 'tomorrow' : when}, ${wkOf(s) ? `${s.total_days} times` : many(s.total_days, 'day')}`);
+    }).join('')}</div>`;
   }
   html += Jaap.homeCard();
-  // family
+  // family: one row for each person
   const others = S.data.members.filter((m) => m.id !== S.me);
-  html += `<h2>Family today</h2><div class="card">`;
-  if (!others.length) {
-    html += `<div class="muted" style="font-size:14px;line-height:1.5">Invite your brother so you can see each other's progress.</div>
-      <div class="actions"><button class="btn sm primary" data-act="invite">Invite</button></div>`;
-  } else {
-    others.forEach((m) => {
-      const ss = S.data.sadhanas.filter((s) => s.member_id === m.id && isDue(s, t));
-      if (!ss.length) { html += `<div class="fam">${avatar(m)}<div class="t"><div class="n">${esc(m.name)}</div><div class="m">No active sadhana today</div></div></div>`; return; }
-      ss.forEach((s) => {
-        const c = logOf(s.id, t), done = c >= s.daily_target;
-        html += `<div class="fam">${avatar(m)}<div class="t"><div class="n">${esc(m.name)}</div>
-          <div class="m">${esc(s.title)} · Day ${dayNo(s, t) ?? '–'}/${s.total_days} · ${c}/${s.daily_target}</div></div>
-          <span class="check">${done ? '✅' : '⏳'}</span></div>`;
-      });
-    });
-  }
-  return html + `</div>`;
-}
-function summaryCard(running, t) {
-  const dn = running.filter((s) => logOf(s.id, t) >= s.daily_target).length;
-  const by = {};
-  running.forEach((s) => { const u = s.unit || 'paath', b = (by[u] = by[u] || [0, 0]); b[0] += Math.min(logOf(s.id, t), s.daily_target); b[1] += s.daily_target; });
-  const units = Object.entries(by).map(([u, [c, n]]) => `${c} of ${n} ${esc(u)}${n > 1 ? 's' : ''}`).join(' · ');
-  const q = running.find((s) => s.sankalp);
-  return `<div class="hero"><div class="hk">Today's sankalp</div>
-    <div class="hb">${dn === running.length ? 'All complete 🙏' : `${dn} of ${running.length} complete`}</div>
-    <div class="hbar"><i style="width:${Math.round(100 * dn / running.length)}%"></i></div>
-    <div class="hs">${units}</div>
-    ${q ? `<div class="hq">“${esc(q.sankalp)}”</div>` : ''}</div>`;
-}
-function seriesStrip(s) {
-  const st = stagesOf(s.series_id);
-  const next = st.find((x) => x.status === 'queued' && x.series_order > s.series_order);
-  return `<div class="series">${st.map((x) => `<span class="sstep ${x.status === 'completed' ? 'done' : x.id === s.id ? 'now' : ''}" title="${esc(x.title)}">${kindOf(x).emoji}</span>`).join('<i></i>')}
-    <span class="snext">Stage ${s.series_order} of ${st.length}${next ? ` · next: ${esc(next.title)} from ${fmt(next.start_date, { day: 'numeric', month: 'short' })}` : ' · final stage'}</span></div>`;
-}
-function weekStrip(mine, t) {
-  let html = '<div class="week">';
-  for (let i = -6; i <= 0; i++) {
-    const d = addDays(t, i), on = mine.filter((s) => s.status !== 'queued' && diff(s.start_date, d) >= 0 && diff(s.start_date, d) < span(s) && !exc(s).includes(d) && !offDay(s, d));
-    const dn = on.filter((s) => logOf(s.id, d) >= targetOn(s, d)).length;
-    const st = !on.length ? '' : dn === on.length ? 'done' : dn ? 'part' : d < t ? 'miss' : '';
-    const dt = new Date(d + 'T00:00');
-    html += `<div class="${i === 0 ? 'now' : ''}"><small>${dt.toLocaleDateString('en-IN', { weekday: 'short' })}</small><b>${dt.getDate()}</b><i class="${st}"></i></div>`;
-  }
+  html += '<h2>Family</h2><div class="group">';
+  if (!others.length) html += navRow('invite', '', 'Invite your family', 'See each other’s progress');
+  others.forEach((m) => {
+    const ss = S.data.sadhanas.filter((s) => s.member_id === m.id && isDue(s, t)), dn = ss.filter((s) => logOf(s.id, t) >= s.daily_target);
+    const say = !ss.length ? 'Nothing due today' : ss.length === 1 ? `${esc(ss[0].title)}${dn.length ? ' done today' : `, day ${dayNo(ss[0], t) ?? '–'} of ${ss[0].total_days}, not yet`}` : dn.length === ss.length ? `All ${ss.length} done today` : `${dn.length} of ${ss.length} done today`;
+    html += navRow('family', '', esc(m.name), say, avatar(m, 40));
+  });
   return html + '</div>';
 }
-const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-function todayRow(s, t) {
-  const c = logOf(s.id, t), done = c >= s.daily_target, n = dayNo(s, t), k = kindOf(s);
-  const open = S.open.has(s.id), st = streakOf(s), multi = s.daily_target > 1;
-  const pl = partsLabel(s);
-  const meta = [`Day ${n} of ${s.total_days}`, multi ? `${c}/${s.daily_target} ${esc(s.unit)}s` : '', pl].filter(Boolean).join(' · ');
-  const frac = Math.min(1, c / s.daily_target), C = 2 * Math.PI * 16;
-  const tick = multi && !done
-    ? `<button class="tick multi" data-act="tick" data-id="${s.id}" aria-label="Add one ${esc(s.unit)}"><svg class="r" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--tick)" stroke-width="2.5"/><circle cx="18" cy="18" r="16" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>${c}</button>`
-    : `<button class="tick${done ? ' done' : ''}" data-act="tick" data-id="${s.id}" aria-label="${done ? 'Done — tap to undo' : 'Mark done'}">${done ? CHECK : ''}</button>`;
-  const tag = done ? `<span class="stag done">${st >= 2 ? '🔥 ' + st : 'Done'}</span>` : c > 0 ? `<span class="stag part">${c} / ${s.daily_target}</span>` : `<span class="stag">${s.daily_target} ${esc(s.unit)}${s.daily_target > 1 ? 's' : ''}</span>`;
-  const right = `${!done && s.unit === 'mala' ? `<button class="srow-read" data-act="japa" data-id="${s.id}">Count</button>` : !done && k.reader ? `<button class="srow-read" data-act="read" data-id="${s.id}">Read</button>` : ''}
-      <div class="scol">${tag}<span class="sbar ${done ? 'done' : c > 0 ? 'part' : ''}"><i style="width:${Math.round(frac * 100)}%"></i></span></div>`;
-  return `<div class="srow${done ? ' done' : ''}${open ? ' open' : ''}" data-id="${s.id}">
-    <div class="srow-top">${tick}
-      <div class="srow-t" data-act="expand" data-id="${s.id}" role="button" aria-expanded="${open}"><div class="srow-n">${esc(s.title)}</div><div class="srow-m">${meta}</div></div>
-      ${right}</div>
-    ${open ? `<div class="srow-more">
-      ${s.sankalp ? `<div class="quote">“${esc(s.sankalp)}”</div>` : ''}
-      ${s.series_id ? seriesStrip(s) : ''}
-      <div class="counter">
-        <div class="side"><button class="mini ghost" data-act="dec" data-id="${s.id}" aria-label="Undo">−</button></div>
-        <div class="ring ${done ? 'done' : ''}" data-act="inc" data-id="${s.id}" role="button" aria-label="Add one">
-          ${ringSvg(c / s.daily_target, done, s.id)}
-          <div class="inner"><div><div class="big">${done && s.daily_target === 1 ? '✓' : c}</div>
-          <div class="small">${done ? 'Done today' : `of ${s.daily_target} · tap +1`}</div></div></div></div>
-        <div class="side">${s.unit === 'mala' ? `<button class="mini" data-act="japa" data-id="${s.id}" aria-label="Japa counter">📿</button>` : k.reader ? `<button class="mini" data-act="read" data-id="${s.id}" aria-label="Read">📖</button>` : `<button class="mini" data-act="fill" data-id="${s.id}" aria-label="Mark all">✓</button>`}</div>
-      </div>
-      <div class="dots">${dayStates(s).map((x) => `<i class="${x.st}" title="${fmt(x.d)}"></i>`).join('')}</div>
-      <div class="actions"><button class="btn sm line" data-act="edit" data-id="${s.id}">Edit</button>${st >= 2 ? `<span class="streak"><b>🔥</b> ${st} days in a row</span>` : ''}</div>
-    </div>` : ''}
-  </div>`;
+function seriesStrip(s) {
+  const st = stagesOf(s.series_id), next = st.find((x) => x.status === 'queued' && x.series_order > s.series_order);
+  return `<h2>Stage ${s.series_order} of ${st.length}</h2><div class="group">${st.map((x) => `<div class="cell kv"><span>${esc(x.title)}</span><b>${x.status === 'completed' ? 'Done' : x.id === s.id ? 'Now' : next && x.id === next.id ? `From ${dMonth(x.start_date)}` : 'Later'}</b></div>`).join('')}</div>`;
 }
-function todayCard(s, t) {
-  const c = logOf(s.id, t), done = c >= s.daily_target, n = dayNo(s, t);
-  const k = kindOf(s);
-  const remain = s.total_days - doneCount(s);
-  return `<div class="card">
-    <div class="sd-head"><div><div class="sd-title">${k.emoji} ${esc(s.title)}</div>
-    <div class="sd-meta">${s.daily_target} ${esc(s.unit)}${s.daily_target > 1 ? 's' : ''} a day${s.reminder_time ? ' · 🔔 ' + hm(s.reminder_time) : ''}</div></div>
-    <div style="display:flex;align-items:center">${streakOf(s) >= 2 ? `<span class="streak" title="Days in a row"><b>🔥</b>${streakOf(s)}</span>` : ''}<span class="pill ${done ? 'ok' : ''}">Day ${n} / ${s.total_days}</span></div></div>
-    ${s.sankalp ? `<div class="sd-meta" style="margin-top:8px;font-style:italic">“${esc(s.sankalp)}”</div>` : ''}
-    ${s.series_id ? seriesStrip(s) : ''}
-    <div class="counter">
-      <div class="side"><button class="mini ghost" data-act="dec" data-id="${s.id}" aria-label="Undo">−</button></div>
-      <div class="ring ${done ? 'done' : ''}" data-act="inc" data-id="${s.id}" role="button" aria-label="Add one">
-        ${ringSvg(c / s.daily_target, done, s.id)}
-        <div class="inner"><div><div class="big">${done && s.daily_target === 1 ? '✓' : c}</div>
-        <div class="small">${done ? 'Done today' : `of ${s.daily_target} · tap +1`}</div></div></div></div>
-      <div class="side">${k.reader ? `<button class="mini" data-act="read" data-id="${s.id}" aria-label="Read">📖</button>` : `<button class="mini" data-act="fill" data-id="${s.id}" aria-label="Mark all">✓</button>`}</div>
-    </div>
-    <div class="hint">${done ? `🙏 ${remain > 0 ? remain + ' days to go' : 'Final day!'}` : k.reader ? `Tap the circle after each ${esc(s.unit)}, or 📖 to ${s.unit === 'mala' ? 'see the mantra' : 'read along'}` : 'Tap after each ' + esc(s.unit) + ' · ✓ marks today complete'}</div>
-    <div class="dots">${dayStates(s).map((x) => `<i class="${x.st}" title="${fmt(x.d)}"></i>`).join('')}</div>
-  </div>`;
-}
-
-function miniRing(frac, color = 'var(--accent)') {
-  const C = 2 * Math.PI * 14;
-  return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line2)" stroke-width="4"/>
-    ${frac > 0 ? `<circle cx="18" cy="18" r="14" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, frac))}" transform="rotate(-90 18 18)"/>` : ''}</svg>`;
+function miniRing(frac, bad) {
+  const C = 2 * Math.PI * 17;
+  return `<svg class="mring${bad ? ' bad' : ''}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="t"/>${frac > 0 ? `<circle cx="20" cy="20" r="17" class="p" stroke-dasharray="${(C * Math.min(1, frac)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 20 20)"/>` : ''}</svg>`;
 }
 function statusText(s) {
   const t = today();
-  if (s.status === 'completed') return `Completed · ${s.total_days} days`;
-  if (s.status === 'broken') return `Restarted · reached day ${doneCount(s)}`;
-  if (s.status === 'stopped') return `Stopped · ${doneCount(s)} of ${s.total_days} days`;
-  if (s.status === 'queued') return `Stage ${s.series_order} · from ${fmt(s.start_date, { day: 'numeric', month: 'short' })}`;
-  if (isUpcoming(s, t)) return `Begins ${fmt(s.start_date, { weekday: 'short', day: 'numeric', month: 'short' })}`;
-  if (offDay(s, t)) return [`Next ${fmt(nextOn(s, t), { weekday: 'short', day: 'numeric', month: 'short' })}`, `${doneCount(s)} of ${s.total_days} done`].join(' · ');
-  return [`Day ${dayNo(s, t)} of ${s.total_days}`, wkOf(s) ? `every ${weekdayNames(wkOf(s))}` : '', partsLabel(s)].filter(Boolean).join(' · ');
+  if (s.status === 'completed') return `Completed, ${many(s.total_days, 'day')}`;
+  if (s.status === 'broken') return `Restarted, reached day ${doneCount(s)}`;
+  if (s.status === 'stopped') return `Stopped, ${doneCount(s)} of ${s.total_days} days`;
+  if (s.status === 'queued') return `Stage ${s.series_order}, from ${dMonth(s.start_date)}`;
+  if (isUpcoming(s, t)) return `Begins ${dLong(s.start_date)}`;
+  const w = wkOf(s), DAY = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+  return `${doneCount(s)} of ${s.total_days} ${w ? (w.length === 1 ? DAY[w[0]] : 'times') : 'days'} kept`;
 }
-function calendarCard(s) {
-  const t = today(), states = {}; dayStates(s).forEach((x) => { states[x.d] = x.st; });
-  const base = new Date((isRunning(s, t) ? t : s.start_date) + 'T00:00');
-  const m = new Date(base.getFullYear(), base.getMonth() + (S.calOff || 0), 1);
-  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-  let cells = '';
-  for (let i = 0; i < m.getDay(); i++) cells += '<i class="out"></i>';
-  for (let d = 1; d <= days; d++) { const k = iso(new Date(m.getFullYear(), m.getMonth(), d)); cells += `<i class="${states[k] && states[k] !== 'future' ? states[k] : ''}">${d}</i>`; }
-  const st = streakOf(s), own = s.member_id === S.me;
-  return `<div class="card" style="padding:16px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="srow-n" style="font-weight:600;font-size:17px">${esc(s.title)}</div>
-      <span class="srow-tag">${s.status === 'active' && isDue(s, t) ? `Day ${dayNo(s, t)} of ${s.total_days}` : esc(statusText(s).split(' · ')[0])}</span></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
-      <div class="srow-m">${m.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}${st >= 2 ? ` · ${st}-day streak` : ''}${partsLabel(s) ? ` · ${partsLabel(s)}` : ''}</div>
-      <div class="cal-nav"><button data-act="cal" data-id="-1" aria-label="Previous month">‹</button><button data-act="cal" data-id="1" aria-label="Next month">›</button></div></div>
-    <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x) => `<span>${x}</span>`).join('')}${cells}</div>
-    <div class="legend"><span><i style="background:var(--accent)"></i>Done</span><span><i style="background:var(--mariSoft);box-shadow:inset 0 0 0 1.5px var(--mari)"></i>Partly</span><span><i style="background:var(--kum)"></i>Missed</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--accent)"></i>Today</span></div>
-    ${own ? `<div class="actions"><button class="btn sm line" data-act="edit" data-id="${s.id}">Edit</button>${kindOf(s).reader && isDue(s, t) ? `<button class="btn sm" data-act="read" data-id="${s.id}">Read</button>` : ''}</div>` : ''}
-  </div>`;
+
+// ------------------------------------------------------------------ Sankalps and one sankalp
+// markOf(day) → { st, frac, say }. Each state has its own shape, so colour is never the only sign.
+function monthCard(markOf, base) {
+  const t = today(), b = parse(base), m = new Date(b.getFullYear(), b.getMonth() + (S.calOff || 0), 1);
+  const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), seen = new Set();
+  let cells = '<i></i>'.repeat(m.getDay());
+  for (let d = 1; d <= days; d++) {
+    const k = iso(new Date(m.getFullYear(), m.getMonth(), d)), x = markOf(k); seen.add(x.st);
+    cells += `<span class="day ${x.st}${k === t ? ' today' : ''}" style="--f:${Math.round((x.frac || 0) * 100)}%" role="img" aria-label="${dMonth(k)}${x.say ? ', ' + x.say : ''}">${d}</span>`;
+  }
+  const key = [['done', 'Kept'], ['part', 'Partly'], ['missed', 'Missed'], ['excused', 'Extended']].filter(([s]) => seen.has(s));
+  return `<div class="card cal"><div class="calh"><b>${m.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</b>
+      <button data-act="cal" data-id="-1" aria-label="Previous month">${IC.left}</button><button data-act="cal" data-id="1" aria-label="Next month">${IC.right}</button></div>
+    <div class="grid">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x) => `<span class="wd" aria-hidden="true">${x}</span>`).join('')}${cells}</div>
+    ${key.length ? `<div class="key" aria-hidden="true">${key.map(([s, l]) => `<span><i class="day ${s}" style="--f:50%"></i>${l}</span>`).join('')}</div>` : ''}</div>`;
 }
 function viewHistory() {
-  const t = today(), f = S.histFilter || 'active';
-  const mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
+  const t = today(), f = S.histFilter || 'active', mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
   const act = mine.filter((s) => s.status === 'active' || s.status === 'queued').sort((a, b) => a.start_date.localeCompare(b.start_date) || (a.series_order || 0) - (b.series_order || 0));
   const past = mine.filter((s) => !['active', 'queued'].includes(s.status)).sort((a, b) => b.start_date.localeCompare(a.start_date));
-  const others = S.data.members.filter((m) => m.id !== S.me);
-  const row = (s, actName) => `<div class="hrow${S.histSel === s.id && f === 'active' ? ' sel' : ''}" data-act="${actName}" data-id="${s.id}" role="button">
-      <div class="srow-t"><div class="srow-n">${esc(s.title)}</div><div class="srow-m" style="${s.status === 'broken' ? 'color:var(--kum)' : ''}">${esc(statusText(s))}</div></div>
-      ${miniRing(doneCount(s) / s.total_days, s.status === 'broken' ? 'var(--kum)' : 'var(--accent)')}</div>`;
-  let html = `<div class="fchips"><button class="${f === 'active' ? 'on' : ''}" data-act="hfilter" data-id="active">Active · ${act.length}</button>
-    <button class="${f === 'past' ? 'on' : ''}" data-act="hfilter" data-id="past">Past · ${past.length}</button>
-    ${others.length ? `<button class="${f === 'family' ? 'on' : ''}" data-act="hfilter" data-id="family">Family</button>` : ''}</div>`;
+  const others = S.data.members.filter((m) => m.id !== S.me), n = dayStreak();
+  const row = (s, link) => { const inner = `${miniRing(doneCount(s) / s.total_days, s.status === 'broken')}<span class="tx"><span class="t1">${esc(s.title)}</span><span class="t2">${esc(statusText(s))}</span></span>`;
+    return link ? `<button class="cell nav" data-act="open" data-id="${s.id}">${inner}${IC.chev}</button>` : `<div class="cell">${inner}</div>`; };
+  const seg = (id, label) => `<button class="${f === id ? 'on' : ''}" aria-pressed="${f === id}" data-act="hfilter" data-id="${id}">${label}</button>`;
+  let html = topBar() + bigTitle('Sankalps', n > 1 ? `Every practice kept for ${n} days in a row` : dLong(t))
+    + `<div class="seg wide" role="group" aria-label="Show">${seg('active', 'Active')}${seg('past', 'Past')}${others.length ? seg('family', 'Family') : ''}</div>`;
   if (f === 'active') {
-    if (!act.length) return html + `<div class="card muted" style="font-size:14px">No active sadhana. Tap + to take a sankalp.</div>`;
-    const sel = act.find((s) => s.id === S.histSel) || act.find((s) => isRunning(s, t)) || act[0];
-    S.histSel = sel.id;
-    html += calendarCard(sel);
-    html += `<div class="glist" style="margin-top:12px">${act.map((s) => row(s, 'hsel')).join('')}</div>`;
+    const ends = new Map();
+    if (mine.length) html += monthCard((d) => {
+      const on = mine.filter((s) => countsOn(s, d, ends)), x = DayCore.dayMark(on.map((s) => ({ got: logOf(s.id, d), need: targetOn(s, d) })), diff(t, d));
+      return { ...x, say: x.st === 'none' || x.st === 'future' ? '' : `${x.kept} of ${x.of} kept` };
+    }, t);
+    html += act.length ? `<h2>${act.length} active</h2><div class="group">${act.map((s) => row(s, true)).join('')}</div>` : `<div class="card empty"><h3>No active sankalp</h3><p>Take one up when you are ready.</p><button class="btn primary" data-act="new">Choose a practice</button></div>`;
   } else if (f === 'past') {
-    html += past.length ? `<div class="glist">${past.map((s) => row(s, 'edit')).join('')}</div>` : `<div class="card muted" style="font-size:14px">Completed and stopped sadhanas will appear here.</div>`;
+    html += past.length ? `<h2>${past.length} past</h2><div class="group">${past.map((s) => row(s, true)).join('')}</div>` : '<p class="lede">Completed and stopped sankalps will appear here.</p>';
   } else {
     others.forEach((m) => {
       const ss = S.data.sadhanas.filter((s) => s.member_id === m.id && (s.status === 'active' || s.status === 'completed')).sort((a, b) => b.start_date.localeCompare(a.start_date));
-      html += `<div class="ghead"><b>${esc(m.name)}</b><span>${ss.filter((s) => s.status === 'active').length} active</span></div>`;
-      html += ss.length ? `<div class="glist">${ss.map((s) => row(s, '')).join('')}</div>` : `<div class="card muted" style="font-size:14px">Nothing yet.</div>`;
+      html += `<h2>${esc(m.name)}</h2>${ss.length ? `<div class="group">${ss.map((s) => row(s, false)).join('')}</div>` : '<p class="lede">Nothing yet.</p>'}`;
     });
   }
   return html;
+}
+function viewSankalp(id) {
+  const s = S.data.sadhanas.find((x) => x.id === id), t = today(), c = logOf(id, t), k = kindOf(s), dueNow = isDue(s, t), done = c >= s.daily_target, multi = s.daily_target > 1;
+  const states = new Map(dayStates(s).map((x) => [x.d, x.st])), st = streakOf(s), live = s.status === 'active', last = live || s.status === 'completed' ? null : DayCore.lastDay(s.status, dayStates(s));
+  const SAY = { done: 'kept', part: 'partly kept', missed: 'missed', excused: 'extended', open: 'still open' };
+  const mark = (d) => {
+    const x = states.get(d), over = !live && s.status !== 'completed' && (!last || d > last);
+    const z = !x || over || x === 'off' || x === 'future' ? 'none' : x === 'today' ? 'open' : x.startsWith('partial') ? 'part' : x;
+    return { st: z, frac: z === 'part' ? Math.min(1, logOf(id, d) / targetOn(s, d)) : 0, say: SAY[z] || '' };
+  };
+  const sub = dueNow ? `Day ${dayNo(s, t)} of ${s.total_days}, ends ${dMonth(endDate(s))}` : live && isRunning(s, t) ? `Next on ${dLong(nextOn(s, t))}` : statusText(s);
+  const go = s.unit === 'mala' ? `<button class="btn primary" data-act="japa" data-id="${id}">Count</button>` : k.reader ? `<button class="btn primary" data-act="read" data-id="${id}">Read</button>` : '';
+  const set = (key, v) => `<button class="cell kv nav" data-act="edit" data-id="${id}"><span>${key}</span><b>${v}</b>${IC.chev}</button>`;
+  return pageBar(`<button class="rbtn txt" data-act="edit" data-id="${id}">Edit</button>`) + bigTitle(esc(s.title), esc(plain(sub)), 'sm')
+    + `${s.sankalp || partsLabel(s) ? `<p class="lede">${[esc(s.sankalp || ''), esc(partsLabel(s))].filter(Boolean).join('<br>')}</p>` : ''}
+    ${dueNow ? `${multi ? `<div class="card step"><button data-act="dec" data-id="${id}" aria-label="Take one away" ${c ? '' : 'disabled'}>${IC.minus}</button><div><b>${c} of ${s.daily_target}</b><span>${esc(s.unit)}s today</span></div><button data-act="inc" data-id="${id}" aria-label="Add one">${IC.plus}</button></div>` : ''}
+      <div class="pair">${go}${done && !multi ? `<button class="btn" data-act="dec" data-id="${id}">Undo today</button>` : done ? '' : `<button class="btn${go ? '' : ' primary'}" data-act="fill" data-id="${id}">${multi ? 'Mark all done' : 'Mark done'}</button>`}</div>`
+      : live && k.reader && isRunning(s, t) ? `<div class="pair">${go}</div>` : ''}
+    ${s.series_id ? seriesStrip(s) : ''}
+    <h2>${st >= 2 ? `${st} days in a row` : 'Calendar'}</h2>${monthCard(mark, isRunning(s, t) ? t : last || s.start_date)}
+    ${live || s.status === 'queued' ? `<h2>Reminders and rules</h2><div class="group">${set('Remind me', s.reminder_time ? hm(s.reminder_time) : 'Off')}${set('Nudge if still open', s.nudge_time ? hm(s.nudge_time) : 'Off')}${set('If a day is missed', s.strict !== false ? 'Restart' : 'Extend')}</div>` : ''}`;
 }
 
 function applyTheme(t) {
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   const eff = t === 'auto' ? (dark ? 'night' : 'day') : t;
   document.documentElement.dataset.theme = eff;
-  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = eff === 'night' ? '#0F1118' : '#F3F4F0';
+  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = eff === 'night' ? '#000000' : '#F2F2F7';
 }
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (LS.get('theme', 'day') === 'auto') applyTheme('auto'); });
 function viewSettings() {
-  const m = me();
-  const link = location.origin + location.pathname + '?join=' + encodeURIComponent(S.family);
-  const th = LS.get('theme', 'day');
-  return `<h2>Appearance</h2><div class="card">
-    <div class="themes">
-      <button class="${th === 'day' ? 'on' : ''}" data-act="theme" data-id="day" aria-pressed="${th === 'day'}"><span class="sw2 day"></span>Sādhana</button>
-      <button class="${th === 'night' ? 'on' : ''}" data-act="theme" data-id="night" aria-pressed="${th === 'night'}"><span class="sw2 night"></span>Diya Night</button>
-      <button class="${th === 'auto' ? 'on' : ''}" data-act="theme" data-id="auto" aria-pressed="${th === 'auto'}"><span class="sw2 auto"></span>Match phone</button>
-    </div></div>
-  <h2>You</h2><div class="card">
-    <div class="row">${avatar(m, 46)}<input id="myname" value="${esc(m.name)}" maxlength="30" style="flex:1"></div>
-    <div class="lbl" style="margin-top:14px">Colour</div>
-    <div class="chips">${COLORS.map((c) => `<button class="chip ${c === m.color ? 'on' : ''}" data-act="color" data-id="${c}" style="width:44px;height:44px;padding:0;background:${c}" aria-label="colour"></button>`).join('')}</div>
-    <div class="actions"><button class="btn sm primary" data-act="savename">Save</button></div></div>
-
-  <h2>Notifications</h2><div class="card">
-    ${!pushSupported() ? `<div class="muted" style="font-size:14px;line-height:1.5">${isIOS ? 'Add Sankalp to your Home Screen (Share → Add to Home Screen) and open it from there to enable notifications. Needs iOS 16.4+.' : 'This browser does not support push notifications.'}</div>`
-    : `<div class="toggle"><div><b>Reminders</b><div class="muted" style="font-size:13px">${pushOn() ? 'On for this phone' : 'Off'}</div></div>
-       <button class="sw ${pushOn() ? 'on' : ''}" data-act="${pushOn() ? 'push-off' : 'push'}" aria-label="toggle"></button></div>
-       ${pushOn() ? `<button class="btn sm line" data-act="push-test">Send a test notification</button>` : ''}`}
-    <div class="muted" style="font-size:13px;margin-top:12px;line-height:1.5">Reminder times are set per sadhana (Sadhanas → Edit). You'll also get a note when someone in the family completes their day.</div></div>
-
-  <h2>Family</h2><div class="card">
-    ${S.data.members.map((x) => `<div class="fam">${avatar(x)}<div class="t"><div class="n">${esc(x.name)}${x.id === S.me ? ' <span class="muted">(you)</span>' : ''}</div></div></div>`).join('')}
-    <div class="lbl">Family code</div><div class="code">${esc(S.family)}</div>
-    <div class="actions"><button class="btn sm primary" data-act="invite">Share invite link</button>
-    <button class="btn sm line" data-act="copy" data-id="${esc(link)}">Copy link</button></div></div>
-
-  <h2>Reading</h2><div class="card"><div class="toggle"><b>Reading script</b>
-    <div class="seg"><button class="${S.script === 'dev' ? 'on' : ''}" data-act="script" data-id="dev">देवनागरी</button><button class="${S.script === 'tel' ? 'on' : ''}" data-act="script" data-id="tel">తెలుగు</button></div></div></div>
-
-  ${standalone() ? '' : `<h2>App</h2><div class="card"><div class="toggle"><div><b>Install Sankalp</b><div class="muted" style="font-size:13px">Home-screen icon, full screen, reminders</div></div>
-    <button class="btn sm primary" data-act="install">Install</button></div></div>`}
-
-  <h2>App update</h2><div class="card"><div class="toggle"><div><b>Update Sankalp</b><div class="muted" style="font-size:13px" id="appver">Checking version…</div></div>
-    <button class="btn sm primary" data-act="update-app">Update</button></div></div>
-
-  <h2>Account</h2><div class="card">
-    <div class="muted" style="font-size:14px">Signed in as <b style="color:var(--ink)">${esc(S.user?.email || '')}</b></div>
-    <div class="actions"><button class="btn sm line" data-act="refresh">Sync now</button>
-    <button class="btn sm danger" data-act="logout">Sign out</button></div>
-    <div class="muted" style="font-size:12px;margin-top:12px">Sankalp v2 · your logs can only be written by you; your family can see them.</div></div>`;
+  const m = me(), link = location.origin + location.pathname + '?join=' + encodeURIComponent(S.family), th = LS.get('theme', 'day'), list = notices();
+  const seg = (on, act, id, label, lang) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-act="${act}" data-id="${id}"${lang ? ` lang="${lang}"` : ''}>${label}</button>`;
+  return pageBar() + bigTitle('Settings', esc(S.user?.email || ''))
+  + `${list.length ? `<h2>Needs your attention</h2><div class="group notes">${list.join('')}</div>` : ''}
+  <h2>You</h2><div class="group"><div class="cell field">${avatar(m, 40)}<input id="myname" aria-label="Your name" value="${esc(m.name)}" maxlength="30"><button class="go" data-act="savename">Save</button></div>
+    <div class="cell colors" role="group" aria-label="Your colour">${COLORS.map((c, i) => `<button class="${c === m.color ? 'on' : ''}" aria-pressed="${c === m.color}" data-act="color" data-id="${c}" style="--c:${c}" aria-label="${['Orange', 'Blue', 'Green', 'Purple', 'Red', 'Gold'][i]}"></button>`).join('')}</div></div>
+  <h2>Appearance</h2><div class="seg wide" role="group" aria-label="Appearance">${seg(th === 'day', 'theme', 'day', 'Light')}${seg(th === 'night', 'theme', 'night', 'Diya night')}${seg(th === 'auto', 'theme', 'auto', 'Automatic')}</div>
+  <h2>Script for texts</h2><div class="seg wide" role="group" aria-label="Script for texts">${seg(S.script === 'dev', 'script', 'dev', 'देवनागरी', 'hi')}${seg(S.script === 'tel', 'script', 'tel', 'తెలుగు', 'te')}</div>
+  <h2>Reminders</h2>${!pushSupported() ? `<p class="lede">${isIOS ? 'Tap Share, then Add to Home Screen, and open Sankalp from there to turn on reminders. Needs iOS 16.4 or later.' : 'This browser does not support notifications.'}</p>`
+    : `<div class="group"><div class="cell kv"><span>Reminders on this phone</span>${sw(pushOn(), pushOn() ? 'push-off' : 'push', 'Reminders on this phone')}</div>${pushOn() ? navRow('push-test', '', 'Send a test reminder', '') : ''}</div>
+    <p class="foot">Each sankalp has its own reminder times. You also hear when someone in the family completes their day.</p>`}
+  <h2>Family</h2><div class="group">${S.data.members.map((x) => `<div class="cell">${avatar(x, 40)}<span class="tx"><span class="t1">${esc(x.name)}</span>${x.id === S.me ? '<span class="t2">You</span>' : ''}</span></div>`).join('')}
+    <div class="cell kv"><span>Family code</span><b class="mono">${esc(S.family)}</b></div>${navRow('invite', '', 'Share invite link', '')}${navRow('copy', link, 'Copy invite link', '')}</div>
+  <h2>App</h2><div class="group">${standalone() ? '' : navRow('install', '', 'Install Sankalp', 'Home screen icon, full screen, reminders')}
+    <button class="cell nav" data-act="update-app"><span class="tx"><span class="t1">Update Sankalp</span><span class="t2" id="appver">Checking version</span></span>${IC.chev}</button>
+    ${navRow('refresh', '', 'Sync now', '')}</div>
+  <h2>Account</h2><div class="group"><button class="cell danger" data-act="logout">Sign out</button></div>
+  <p class="foot">Only you can write your own entries. Your family can see your sankalps. Your jaap is private to you.</p>`;
 }
 
 // ------------------------------------------------------------------ app update: fetch the newest code
@@ -1811,8 +1605,8 @@ async function showAppVersion() {
   const el = document.getElementById('appver'); if (!el) return;
   const [cur, latest] = await Promise.all([installedVersion(), latestVersion()]);
   const c = verNum(cur), l = verNum(latest); if (!document.getElementById('appver')) return;
-  el.textContent = !l ? (c ? `Version ${c} · can’t check for updates offline` : 'Can’t check for updates offline')
-    : c && c >= l ? `Version ${c} · up to date` : `Version ${c || '?'} installed · version ${l} available`;
+  el.textContent = !l ? (c ? `Version ${c}, can’t check for updates offline` : 'Can’t check for updates offline')
+    : c && c >= l ? `Version ${c}, up to date` : c ? `Version ${c}. Version ${l} is available` : `Version ${l} is available`;
 }
 async function updateApp() {
   if (!navigator.onLine) return toast('You’re offline — connect to the internet to update');
@@ -1839,7 +1633,7 @@ async function install() {
       : ['Open <b>sankalp.balendu.me</b> in <b>Safari</b> — iPhone only installs apps from Safari', 'Tap <b>Share</b> → <b>Add to Home Screen</b>', 'Open Sankalp from your home screen and sign in'])
     : ['Open the browser menu <b>⋮</b>', 'Tap <b>Install app</b> or <b>Add to Home screen</b>', 'Open Sankalp from your home screen'];
   document.getElementById('layer').innerHTML = `<div class="sheet-bg" data-act="sheet-bg"><div class="sheet"><div class="grab"></div>
-    <div class="row" style="gap:14px;margin-bottom:6px"><img src="icons/icon-192.png" style="width:56px;height:56px;border-radius:14px" alt=""><div><h3>Install Sankalp</h3><div class="muted" style="font-size:14px">Adds it to your home screen like a normal app</div></div></div>
+    <div class="row" style="gap:14px;margin-bottom:6px"><img src="icons/icon-192.png" style="width:56px;height:56px;border-radius:14px" alt=""><div><h3>Install Sankalp</h3><div class="muted" style="font-size:var(--t15)">Adds it to your home screen like a normal app</div></div></div>
     <ol style="line-height:1.7;padding-left:22px;margin:16px 0">${steps.map((x) => `<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>
     <button class="btn primary block" data-act="close-sheet">Got it</button></div></div>`;
 }
@@ -1854,7 +1648,7 @@ function onboarding() {
     if (S.authStep === 'code') {
       return `<div class="onb">${brand}<h1>Check your email</h1>
         <p class="tag">We sent a sign-in code to<br><b>${esc(S.authEmail)}</b></p><div class="stack">
-        <input id="onb-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter the code" style="text-align:center;font-size:24px;letter-spacing:6px">
+        <input id="onb-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter the code" style="text-align:center;font-size:var(--t22);letter-spacing:6px">
         <button class="btn primary block" data-act="verify">Sign in</button>
         <button class="btn line block" data-act="auth-back">Use a different email</button>
         <button class="btn block" style="background:none;color:var(--muted)" data-act="send-code">Resend code</button></div></div>`;
@@ -1993,20 +1787,20 @@ function sheetHtml() {
     const U = (f.unit || 'times').replace(/^./, (c) => c.toUpperCase());
     const ek = KINDS[f.kind] || {};
     return `<div class="stepbar"><button class="iconbtn" data-act="close-sheet" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="bars"></div></div>
-      <h3 style="margin-top:10px">Edit sadhana</h3>
+      <h3 style="margin-top:10px">Edit sankalp</h3>
       <div class="lbl">Name</div><input data-f="title" value="${esc(f.title)}" maxlength="50">
       ${ek.pick ? `<div class="lbl">Grahas to read</div>${partsPicker(ek, f.texts || [])}` : ''}
       <div class="two" style="margin-top:14px"><div><label>${esc(U)}s per day</label><input data-f="count" type="number" inputmode="numeric" min="1" max="10000" value="${f.count}"></div>
         <div><label>${wkOf(s) ? 'Total times' : 'Total days'}</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div></div>
-      ${wkOf(s) ? `<div class="muted" style="font-size:12px;margin:6px 2px">Kept every ${weekdayNames(wkOf(s))}. Other days are off and never count as missed.</div>` : ''}
+      ${wkOf(s) ? `<div class="muted" style="font-size:var(--t13);margin:6px 2px">Kept every ${weekdayNames(wkOf(s))}. Other days are off and never count as missed.</div>` : ''}
       ${(f.unit || '').trim() === 'mala' ? `<div class="lbl">Beads in one mala</div><div class="chips msize">${MALA_SIZES.map((n) => `<button class="chip ${+f.mala === n ? 'on' : ''}" data-act="msize" data-id="${n}">${n}</button>`).join('')}</div>` : ''}
-      ${begun ? `<div class="muted" style="font-size:12px;margin:6px 2px">A new count applies from today. Days already completed stay completed.</div>`
+      ${begun ? `<div class="muted" style="font-size:var(--t13);margin:6px 2px">A new count applies from today. Days already completed stay completed.</div>`
         : `<div class="lbl">Start date</div><input data-f="start" type="date" value="${f.start}">`}
       <div class="lbl">Sankalp (intention)</div><textarea data-f="sankalp" rows="2" maxlength="200" placeholder="Optional">${esc(f.sankalp)}</textarea>
       ${remindersHtml()}
       ${strictHtml()}
       <div class="actions" style="margin-top:22px"><button class="btn primary block" data-act="save-edit">Save</button></div>
-      ${f.status === 'active' ? `<div class="actions"><button class="btn line sm" data-act="stop">Stop this sadhana</button></div>` : ''}
+      ${f.status === 'active' ? `<div class="actions"><button class="btn line sm" data-act="stop">Stop this sankalp</button></div>` : ''}
       <div class="actions"><button class="btn danger sm" data-act="delete">Delete permanently</button></div>`;
   }
   const k = KINDS[f.kind];
@@ -2039,14 +1833,14 @@ function sheetHtml() {
         <button class="chip ${f.weekdays ? '' : 'on'}" data-act="freq" data-id="daily">Every day</button>
         <button class="chip ${f.weekdays ? 'on' : ''}" data-act="freq" data-id="weekly">Chosen weekdays</button></div>
       ${f.weekdays ? `<div class="chips wkd">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x, i) => `<button class="chip ${f.weekdays.includes(i) ? 'on' : ''}" data-act="wday" data-id="${i}" aria-pressed="${f.weekdays.includes(i)}">${x}</button>`).join('')}</div>
-        <div class="muted" style="font-size:12px;margin:6px 2px">Only these days count. The rest are off and never break the sankalp.</div>` : ''}`}
+        <div class="muted" style="font-size:var(--t13);margin:6px 2px">Only these days count. The rest are off and never break the sankalp.</div>` : ''}`}
       <div class="two" style="margin-top:10px"><div><label>${k.series ? 'Days per stage' : f.weekdays ? 'Times in all' : 'Days'}</label><input data-f="days" type="number" inputmode="numeric" min="1" max="1000" value="${f.days}"></div>
         <div><label id="unitlbl">${esc((f.unit || 'times').replace(/^./, (c) => c.toUpperCase()))}s per day</label><input data-f="count" type="number" inputmode="numeric" min="1" max="10000" value="${f.count}"></div></div>
       ${(f.unit || '').trim() === 'mala' ? `<div class="lbl">Beads in one mala</div><div class="chips msize">${MALA_SIZES.map((n) => `<button class="chip ${+f.mala === n ? 'on' : ''}" data-act="msize" data-id="${n}">${n}</button>`).join('')}</div>` : ''}
       <div class="lbl">Begins</div><div class="chips">
         ${starts.map(([d, l]) => `<button class="chip ${f.start === d ? 'on' : ''}" data-act="start" data-id="${d}">${l}</button>`).join('')}
         <input data-f="start" type="date" value="${f.start}" style="width:auto;flex:1;min-width:150px"></div>
-      <div class="muted" style="font-size:12.5px;margin:8px 2px">${dt.note} <span id="enddate">${k.series ? '' : endText()}</span></div>
+      <div class="muted" style="font-size:var(--t13);margin:8px 2px">${dt.note} <span id="enddate">${k.series ? '' : endText()}</span></div>
       ${k.series ? `<div class="lbl">Your path</div><div class="card" id="seriesplan" style="padding:6px 14px;margin:0">${seriesPlanHtml()}</div>` : ''}`;
   } else {
     html += `<div class="kicker">${esc(k.title || f.title || 'New sankalp')}</div><h3>Your sankalp</h3><p class="lead">An intention, reminders, and what happens if a day is missed.</p>
@@ -2056,7 +1850,7 @@ function sheetHtml() {
       ${strictHtml()}
       ${others.length ? `<div class="lbl">Who is doing this?</div><div class="chips">
         ${S.data.members.map((m) => `<button class="chip ${f.who.includes(m.id) ? 'on' : ''}" data-act="who" data-id="${m.id}">${m.id === S.me ? 'Me' : esc(m.name)}</button>`).join('')}</div>
-        <div class="muted" style="font-size:12px;margin:6px 2px">Each person gets their own tracker and reminders.</div>` : ''}
+        <div class="muted" style="font-size:var(--t13);margin:6px 2px">Each person gets their own tracker and reminders.</div>` : ''}
       ${guideHtml(f.kind)}`;
   }
   html += `<div class="stepfoot">${lastStep ? `<button class="btn primary" data-act="create-sadhana">Take the sankalp 🙏</button>`
@@ -2084,7 +1878,7 @@ function seriesStages(f) {
 function seriesPlanHtml() {
   const f = S.form; if (!f.start || !(formDays(f) >= 1)) return '';
   const o = { day: 'numeric', month: 'short', year: 'numeric' };
-  return seriesStages(f).map((st, i) => `<div class="fam"><div class="av" style="background:var(--saffron);width:30px;height:30px;font-size:14px">${i + 1}</div>
+  return seriesStages(f).map((st, i) => `<div class="fam"><div class="av" style="--c:var(--accent);width:30px;height:30px;font-size:var(--t15)">${i + 1}</div>
     <div class="t"><div class="n">${KINDS[st.kind].emoji} ${esc(KINDS[st.kind].title)}</div><div class="m">${fmt(st.start, o)} → ${fmt(st.end, o)} · ${st.days} days</div></div></div>`).join('');
 }
 function endText() {
@@ -2098,15 +1892,15 @@ const weeklyStarts = (w) => w.map((x) => (dowOf(today()) === x ? today() : nextW
 function strictHtml() {
   const f = S.form;
   return `<div class="lbl">If a day is missed</div>
-    <div class="toggle"><span style="font-size:14px;line-height:1.4">${f.strict ? '<b>Restart from Day 1</b> — the traditional rule' : '<b>Allow extending</b> — add the missed day at the end'}</span>
-    <button class="sw ${f.strict ? 'on' : ''}" data-act="strict-toggle" aria-label="toggle"></button></div>`;
+    <div class="toggle"><span style="font-size:var(--t15);line-height:1.4">${f.strict ? '<b>Restart from Day 1</b> — the traditional rule' : '<b>Allow extending</b> — add the missed day at the end'}</span>
+    ${sw(f.strict, 'strict-toggle', 'Restart from Day 1 if a day is missed')}</div>`;
 }
 function remindersHtml() {
   const f = S.form;
   return `<div class="lbl">Reminders</div>
     <div class="two"><div><label>Daily reminder</label><input data-f="reminder" type="time" value="${f.reminder}"></div>
     <div><label>If not done by</label><input data-f="nudge" type="time" value="${f.nudge}" ${f.nudgeOn ? '' : 'disabled'}></div></div>
-    <div class="toggle"><span style="font-size:14px">Evening nudge if pending</span><button class="sw ${f.nudgeOn ? 'on' : ''}" data-act="nudge-toggle" aria-label="toggle"></button></div>`;
+    <div class="toggle"><span style="font-size:var(--t15)">Evening nudge if still open</span>${sw(f.nudgeOn, 'nudge-toggle', 'Evening nudge')}</div>`;
 }
 function guideHtml(kind) {
   const items = [(KINDS[kind] || {}).about, ...deityOf(kind).guide].filter(Boolean);
@@ -2142,7 +1936,7 @@ function createSadhanas() {
         queue({ t: 'upsert', table: 'sk_sadhanas', row: s, key: 'sd:' + s.id });
       });
     });
-    save(); closeSheet(); S.tab = 'today'; render();
+    save(); closeSheet(); S.tab = 'today'; leavePage(); render();
     toast(f.start === today() ? 'Sankalp taken. Argala begins today 🙏' : `Sankalp set — Argala begins ${fmt(f.start)}`);
     return;
   }
@@ -2154,7 +1948,7 @@ function createSadhanas() {
     S.data.sadhanas.push(s);
     queue({ t: 'upsert', table: 'sk_sadhanas', row: s, key: 'sd:' + s.id });
   });
-  save(); closeSheet(); S.tab = 'today'; render();
+  save(); closeSheet(); S.tab = 'today'; leavePage(); render();
   toast(f.start === today() ? 'Sankalp taken. Day 1 begins now 🙏' : `Sankalp set — begins ${fmt(f.start)}`);
   if (!pushOn() && pushSupported()) setTimeout(() => toast('Tip: enable reminders so you never miss a day'), 2800);
 }
@@ -2552,10 +2346,15 @@ document.addEventListener('click', async (e) => {
   const act = el.dataset.act, id = el.dataset.id;
   const sd = () => S.data.sadhanas.find((x) => x.id === id);
   switch (act) {
-    case 'tab': if (S.tab !== id) { S.tab = id; S.enter = true; } render(); scrollTo(0, 0); break;
+    case 'tab': { const over = !!S.page; S.page = null; if (over && history.state && history.state.page) history.back();
+      if (S.tab !== id || over) { S.tab = id; S.enter = true; S.calOff = 0; } render(); scrollTo(0, 0); break; }
+    case 'open': openPage({ k: 'sankalp', id }); break;
+    case 'panchang': openPage({ k: 'panchang' }); break;
+    case 'settings': openPage({ k: 'settings' }); break;
+    case 'page-back': closePage(); break;
+    case 'family': S.tab = 'history'; S.histFilter = 'family'; S.enter = true; render(); scrollTo(0, 0); break;
     case 'inc': tap(id, 1); break;
     case 'update-app': updateApp(); break;
-    case 'pc-toggle': LS.set('pcOpen', !LS.get('pcOpen', false)); paintPc(); break;
     case 'msize': readForm(); S.form.mala = +id; rerenderSheet(); break;
     case 'japa': openJapa(id); break;
     case 'jp-close': closeJapa(); break;
@@ -2579,16 +2378,12 @@ document.addEventListener('click', async (e) => {
     case 'rscript': S.script = id; LS.set('script', id); openReader(S.reader); break;
     case 'rmode': S.readMode = id; LS.set('readMode', id); openReader(S.reader); break;
     case 'vsnmode': S.vsnFull = id === 'full'; LS.set('vsnFull', S.vsnFull); S.cardPos = null; openReader(S.reader, true); break;
-    case 'inbox': openInbox(); break;
-    case 'hfilter': S.histFilter = id; render(); break;
+    case 'hfilter': S.histFilter = id; S.calOff = 0; render(); break;
     case 'theme': LS.set('theme', id); applyTheme(id); render(); break;
-    case 'hsel': S.histSel = id; S.calOff = 0; render(); break;
     case 'cal': S.calOff = (S.calOff || 0) + +id; render(); break;
-    case 'expand': S.open.has(id) ? S.open.delete(id) : S.open.add(id); render(); break;
     case 'tick': { const s = sd(); const c = logOf(id, today());
-      if (c >= s.daily_target) { if (s.daily_target === 1) tap(id, -1); else { S.open.add(id); render(); } }
+      if (c >= s.daily_target) { if (s.daily_target === 1) tap(id, -1); else openPage({ k: 'sankalp', id }); }
       else tap(id, 1); break; }
-    case 'inbox-close': if (e.target === el || el.tagName === 'BUTTON') document.getElementById('inbox')?.remove(); break;
     case 'mean': openMeaning(id); break;
     case 'mean-cur': { const u = (S.rList || [])[S.cardPos ? S.cardPos.i : 0]; if (u && u.mkey) openMeaning(u.mkey); break; }
     case 'rset': S.rset = !S.rset; document.querySelector('.reader')?.classList.toggle('show-set', S.rset); el.setAttribute('aria-expanded', S.rset); break;
@@ -2631,8 +2426,8 @@ document.addEventListener('click', async (e) => {
     case 'parts-all': readForm(); S.form.texts = KINDS[S.form.kind].texts.slice(); rerenderSheet(); break;
     case 'parts-none': readForm(); S.form.texts = []; rerenderSheet(); break;
     case 'save-edit': saveEdit(); break;
-    case 'stop': if (confirm('Stop this sadhana? It stays in your history.')) { updateSadhana(S.data.sadhanas.find((x) => x.id === S.form.id), { status: 'stopped' }); closeSheet(); render(); } break;
-    case 'delete': if (confirm('Delete this sadhana and all its logs?')) {
+    case 'stop': if (confirm('Stop this sankalp? It stays under Past.')) { updateSadhana(S.data.sadhanas.find((x) => x.id === S.form.id), { status: 'stopped' }); closeSheet(); render(); } break;
+    case 'delete': if (confirm('Delete this sankalp and all its entries? This can’t be undone.')) {
       const did = S.form.id; S.data.sadhanas = S.data.sadhanas.filter((x) => x.id !== did); S.data.logs = S.data.logs.filter((l) => l.sadhana_id !== did);
       save(); queue({ t: 'delete', table: 'sk_sadhanas', id: did }); closeSheet(); render(); } break;
     case 'fix-log': { const s = sd(); missedDates(s).filter((d) => d < today()).forEach((d) => setCount(s, d, targetOn(s, d))); autoComplete(); render(); toast('Logged 🙏'); break; }
