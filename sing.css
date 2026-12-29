@@ -1,0 +1,33 @@
+/* Sing along. Same text sizes and touch sizes as look.css. The current word is filled, not only coloured. */
+.sg header .ttl{overflow-wrap:anywhere}
+.sg header .seg button{font-family:var(--devfont)}
+.sg-yt{flex:none;width:min(calc(100% - 32px),560px);aspect-ratio:16/9;min-height:200px;max-height:40dvh;margin:4px auto 0;border-radius:16px;overflow:hidden;background:#000;color:#fff;display:grid;place-items:center;text-align:center;font-size:var(--t15);line-height:1.4}
+.sg-yt iframe{width:100%;height:100%;border:0;display:block}
+.sg-yt a{color:#fff}
+.sg-now{flex:none;min-height:6.4rem;padding:10px 16px 6px;display:grid;align-content:center;text-align:center}
+.sg-now .w{font-family:var(--devfont);font-weight:600;font-size:var(--t28);line-height:1.5}
+.sg-now .r{font-size:var(--t15);line-height:1.35;color:var(--muted)}
+.sg-now .m{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.sg-turn{flex:none;height:4px;margin:0 16px;border-radius:2px;background:var(--line);overflow:hidden;visibility:hidden}
+.sg-turn.on{visibility:visible}
+.sg-turn i{display:block;height:100%;width:0;background:var(--accent)}
+.sg-body{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:592px;margin:4px auto 0;padding:8px 16px 20px;border-top:1px solid var(--line)}
+.sg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sg-head b{font-size:var(--t15);font-weight:600;color:var(--muted)}
+.sg-ln{margin:0 0 12px;text-align:center;font-family:var(--devfont);font-weight:500;font-size:var(--t22);line-height:1.8;color:var(--muted);overflow-wrap:anywhere;transition:color .2s}
+.sg-ln.on{color:var(--ink)}
+.sg-ln b{font-weight:500;white-space:nowrap}
+.sg-ln span{cursor:pointer;border-radius:6px}
+.sg-ln span.cur{background:var(--accent);color:var(--onAccent);padding:.16em 3px .22em;margin-inline:-3px}
+.sg-done{margin:14px 0 10px}
+.sg-off{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:20px;font-size:var(--t15);color:var(--muted)}
+.sg-by{margin:14px 0 0;text-align:center;font-size:var(--t13);line-height:1.5;color:var(--muted)}
+.sg-by a{color:var(--accentInk);display:inline-block;padding:10px}
+.sg footer{border-top:1px solid var(--line);background:var(--paper);padding-top:10px}
+.sg footer .seg.wide{margin:0 0 10px}
+.sg footer .seg button{padding-inline:4px}
+.sg-row{display:grid;grid-template-columns:56px minmax(0,1fr) 56px 64px;gap:8px}
+.sg-row .btn{padding:0;min-height:52px;border-radius:26px}
+.sg-row .btn.line{background:var(--soft);color:var(--ink);box-shadow:none;font-size:var(--t22)}
+.sg-row #sgRate{font-size:1rem;font-variant-numeric:tabular-nums}
+@media (max-height:700px){.sg-now{min-height:4.8rem;padding-block:6px}.sg-now .r{display:none}}

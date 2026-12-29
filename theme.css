@@ -215,7 +215,7 @@ html[data-theme="night"] .bpage{background:#1C1C1E;color:#E8E6E1}
 .bmeas .bpage-in{position:absolute;inset:0}
 .reader.is-book .bpage .verse{display:block;text-align:center;margin:0 0 1.05em;padding:0;border:0;background:none}
 .reader.is-book .bpage .verse .no{display:none}
-.reader.is-book .bpage .verse .tx{display:block}
+.reader.is-book .bpage .verse .tx{display:block;text-align:center}
 .reader.is-book .bpage .doha{text-align:center;margin:0 0 1.05em;padding:0;border:0;background:none;color:inherit}
 .reader.is-book .bpage .doha small{display:block;font-size:.72em;color:#8A6A3A;margin-bottom:.35em;letter-spacing:0;text-transform:none}
 html[data-theme="night"] .reader.is-book .bpage .doha small{color:#D7A55A}
