@@ -300,6 +300,7 @@ nav.tabs button.on svg{animation:tabpop .4s cubic-bezier(.3,1.7,.5,1)}
 <div id="app"></div>
 <div id="layer"></div>
 
+<script src="sync-core.js"></script>
 <script src="jaap-core.js"></script>
 <script src="jaap.js"></script>
 <script>
@@ -988,6 +989,7 @@ const S = {
   me: LS.get('me', null),
   data: LS.get('data', { members: [], sadhanas: [], logs: [] }),
   outbox: LS.get('outbox', []),
+  held: LS.get('held', []),   // writes the server refused: kept here, shown behind the bell, tried again on request
   script: LS.get('script', 'dev'),
   vsnFull: LS.get('vsnFull', false),
   readMode: LS.get('bookV1') ? LS.get('readMode', 'book') : (LS.set('bookV1', 1), LS.set('readMode', 'book'), 'book'),
@@ -1084,26 +1086,43 @@ function queue(op) {
   const i = S.outbox.findIndex((o, idx) => idx >= from && o.key && o.key === op.key);
   if (i >= 0) S.outbox[i] = op; else S.outbox.push(op);
   LS.set('outbox', S.outbox);
+  if (S.held.length) setHeld(SyncCore.supersede(S.held, op));
   renderSync(); flush();
+}
+function setHeld(list) { S.held = list; LS.set('held', list); }
+// Put refused entries back in the queue, oldest first and ahead of anything newer.
+async function retryHeld() {
+  if (!S.held.length || S.flushing) return;
+  const back = S.held.map((h) => h.op); setHeld([]);
+  S.outbox = back.concat(S.outbox); LS.set('outbox', S.outbox);
+  await flush();
 }
 async function flush() {
   const c = client();
   if (!c || S.flushing || !S.outbox.length || !navigator.onLine) return;
   S.flushing = true; renderSync();
+  let heldNow = false;
   try {
     while (S.outbox.length) {
       const op = S.outbox[0]; let r;
       if (op.t === 'upsert') r = await c.from(op.table).upsert(op.row, op.conflict ? { onConflict: op.conflict } : undefined);
       else if (op.t === 'update') r = await c.from(op.table).update(op.row).eq('id', op.id);
       else if (op.t === 'delete') r = await c.from(op.table).delete().eq('id', op.id);
-      if (r && r.error) {
-        if (!r.error.code || /fetch|network/i.test(r.error.message || '')) { S.syncErr = true; break; } // offline: retry later
-        console.warn('dropped write', op, r.error);
+      const v = SyncCore.verdict(r, op.tries);
+      if (v === 'later') { if (r.status >= 500) { op.tries = (op.tries || 0) + 1; LS.set('outbox', S.outbox); } S.syncErr = true; break; }
+      if (v === 'held') {
+        console.warn('refused, kept on this phone', op, r.error);
+        const { tries, ...rest } = op;
+        // something newer for the same row may have been queued while this one was in the air
+        const kept = S.outbox.slice(1).reduce((h, o) => SyncCore.supersede(h, o), [{ op: rest, why: r.error.message || r.error.code, at: new Date().toISOString() }]);
+        setHeld(S.held.concat(kept));
+        if (kept.length) heldNow = true;
       }
       S.syncErr = false;
       S.outbox.shift(); LS.set('outbox', S.outbox);
     }
   } catch (e) { S.syncErr = true; } finally { S.flushing = false; renderSync(); }
+  if (heldNow) { toast('An entry could not be saved online. It is safe on this phone — see the bell', 5000); if (!S.form && !S.reader && S.tab !== 'jaap') render(); }
 }
 async function pull() {
   const c = client(); if (!c || !S.user || !S.family || !navigator.onLine) return;
@@ -1116,7 +1135,9 @@ async function pull() {
     ]);
     if (m.error || s.error || l.error) throw (m.error || s.error || l.error);
     if (S.outbox.length) return; // a tap happened mid-fetch; next pull will catch up
-    S.data = { members: m.data, sadhanas: s.data, logs: l.data };
+    // refused entries stay on screen, and must count before a missed day can restart a sankalp
+    const keep = (rows, table) => SyncCore.overlay(rows, S.held, table);
+    S.data = { members: keep(m.data, 'sk_members'), sadhanas: keep(s.data, 'sk_sadhanas'), logs: keep(l.data, 'sk_logs') };
     S.lastSync = Date.now(); S.syncErr = false; save();
     autoComplete();
     autoRestart();
@@ -1395,13 +1416,25 @@ function syncHtml() {
   if (!navigator.onLine) return `<span class="dot off"></span>Offline`;
   if (S.outbox.length || S.flushing) return `<span class="dot wait"></span>Saving`;
   if (S.syncErr) return `<span class="dot off"></span>Retry`;
+  if (S.held.length) return `<span class="dot off"></span>${S.held.length} not saved`;
   return `<span class="dot"></span>Synced`;
 }
 function renderSync() { const el = document.getElementById('sync'); if (el) el.innerHTML = syncHtml(); }
 
 // Notices (a sankalp restarted after a missed day, or a missed day to resolve) live behind the bell, not on Today
+function heldLabel({ op }) {
+  const r = op.row || {}, sd = S.data.sadhanas.find((x) => x.id === (r.sadhana_id || r.id || op.id));
+  if (op.table === 'sk_logs') return `${sd ? sd.title : 'A practice'} · ${fmt(r.log_date)} · ${r.count}`;
+  if (op.table === 'jaap_events') return `Jaap · ${fmt(r.local_date)} · ${r.count} repetitions`;
+  if (op.table === 'sk_sadhanas') return `${r.title || (sd ? sd.title : 'A sankalp')} · ${op.t === 'delete' ? 'deleted' : 'changed'}`;
+  return ({ sk_members: 'Your name or colour', jaap_mantras: 'A mantra', jaap_sessions: 'A jaap session', jaap_goals: 'A jaap goal', jaap_reminders: 'A jaap reminder', jaap_milestones: 'A milestone', jaap_settings: 'Jaap settings' })[op.table] || 'A change';
+}
 function notices() {
   const t = today(), out = [];
+  if (S.held.length) out.push(`<div class="note"><b>${S.held.length === 1 ? '1 entry is' : S.held.length + ' entries are'} only on this phone</b>
+      The server did not accept ${S.held.length === 1 ? 'it' : 'them'}. Nothing is lost, but other phones can’t see ${S.held.length === 1 ? 'it' : 'them'} yet.
+      <ul style="margin:8px 0 0;padding-left:18px">${S.held.slice(0, 6).map((h) => `<li>${esc(heldLabel(h))}</li>`).join('')}${S.held.length > 6 ? `<li>and ${S.held.length - 6} more</li>` : ''}</ul>
+      <div class="actions"><button class="btn sm primary" data-act="held-retry">Try again</button></div></div>`);
   const mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
   // restarted after a missed day
   LS.get('restarts', []).filter((n) => n.on >= addDays(t, -2) && S.data.sadhanas.some((x) => x.id === n.neu && x.status === 'active')).forEach((n) => {
@@ -1881,7 +1914,7 @@ async function loadMembership() {
   const { data, error } = await c.from('sk_members').select('*').eq('user_id', S.user.id).order('created_at').limit(1);
   if (error) { toast('Could not load: ' + error.message); S.booting = false; render(); return; }
   if (data && data[0]) {
-    if (S.me && S.me !== data[0].id) { S.data = { members: [], sadhanas: [], logs: [] }; S.outbox = []; LS.set('outbox', []); }
+    if (S.me && S.me !== data[0].id) { S.data = { members: [], sadhanas: [], logs: [] }; S.outbox = []; LS.set('outbox', []); setHeld([]); }
     S.family = data[0].family_code; S.me = data[0].id; LS.set('family', S.family); LS.set('me', S.me);
     LS.set('pendingJoin', null); S.pendingJoin = null; S.joinMembers = null;
     if (!S.data.members.some((m) => m.id === S.me)) S.data.members.push(data[0]);
@@ -1921,11 +1954,14 @@ async function doJoin(memberId, name) {
   toast('Welcome to the family 🙏');
 }
 async function signOut(ask = true) {
-  if (ask && !confirm('Sign out of Sankalp on this phone? Your data stays saved — sign in again with your email any time.')) return;
+  await flush();
+  const left = S.outbox.length + S.held.length;
+  if (left ? !confirm(`${left === 1 ? '1 entry has' : left + ' entries have'} not been saved online yet, and signing out would delete ${left === 1 ? 'it' : 'them'} from this phone. Sign out anyway?`)
+    : ask && !confirm('Sign out of Sankalp on this phone? Your data stays saved — sign in again with your email any time.')) return;
   await disablePush().catch(() => {});
   await client().auth.signOut().catch(() => {});
-  ['family', 'me', 'data', 'outbox', 'pushOn', 'pushDismissed', 'pendingJoin'].forEach((k) => localStorage.removeItem('sk.' + k));
-  Object.assign(S, { family: null, me: null, user: null, data: { members: [], sadhanas: [], logs: [] }, outbox: [], joinMembers: null, pendingJoin: null, authStep: 'email' });
+  ['family', 'me', 'data', 'outbox', 'held', 'pushOn', 'pushDismissed', 'pendingJoin'].forEach((k) => localStorage.removeItem('sk.' + k));
+  Object.assign(S, { family: null, me: null, user: null, data: { members: [], sadhanas: [], logs: [] }, outbox: [], held: [], joinMembers: null, pendingJoin: null, authStep: 'email' });
   Jaap.reset();
   render();
 }
@@ -2628,7 +2664,8 @@ document.addEventListener('click', async (e) => {
     case 'copy': navigator.clipboard?.writeText(id).then(() => toast('Link copied')); break;
     case 'color': { const m = me(); m.color = id; save(); queue({ t: 'update', table: 'sk_members', id: m.id, row: { color: id } }); render(); break; }
     case 'savename': { const v = document.getElementById('myname').value.trim(); if (!v) break; const m = me(); m.name = v; save(); queue({ t: 'update', table: 'sk_members', id: m.id, row: { name: v } }); render(); toast('Saved'); break; }
-    case 'refresh': await pull(); toast('Synced'); break;
+    case 'held-retry': await retryHeld(); await pull(); render(); toast(S.held.length ? 'Still not accepted. It stays safe on this phone' : S.outbox.length ? 'No connection yet. It will be sent later' : 'Saved online 🙏', 4000); break;
+    case 'refresh': await retryHeld(); await pull(); toast(S.held.length || S.outbox.length || S.syncErr ? 'Some entries are not saved online yet' : 'Synced', 3600); break;
     case 'logout': signOut(true); break;
     case 'logout-quiet': signOut(false); break;
     case 'send-code': sendCode(); break;
@@ -2692,7 +2729,7 @@ render();
     history.replaceState(null, '', location.pathname + location.search);
   }
   const link = location.href;
-  if (S.user && S.family && S.me && me()) { S.booting = false; render(); pull(); loadMembership(); }
+  if (S.user && S.family && S.me && me()) { S.booting = false; render(); retryHeld().then(pull); loadMembership(); }
   else if (S.user) await loadMembership();
   else { S.booting = false; render(); }
   if (S.user && S.me) Jaap.openLink(link);

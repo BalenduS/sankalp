@@ -40,4 +40,4 @@ Private to each signed-in person (not shared with the family).
 - On iPhone, notifications need iOS 16.4+ and the app added to the Home Screen; notification action buttons (Snooze) appear on Android only.
 
 ### Tests
-`node --test tests/jaap-core.test.js` (calculations: counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).
+`node --test tests/*.test.js`. `sync-core` covers entries the server refuses: they stay on the phone, stay on screen, show behind the bell and can be tried again. `jaap-core` covers the calculations (counts, malas, midnight, ranges, streaks, goals and goal history, edits, milestones, trends).
