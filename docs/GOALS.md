@@ -10,7 +10,7 @@
 
 | | Measure | Now | Target | How to check |
 |---|---|---|---|---|
-| **Main** | Days kept out of days planned in the last 30 days, for each person | Kept in the app, not here | 27 of 30 by 31 January 2027 **Confirm** | Sadhanas → the month calendar for each active sankalp |
+| **Main** | Days kept out of days planned in the last 30 days, for each person | Kept in the app, not here | 27 of 30 by 31 January 2027 **Confirm** | Sankalps → open each active sankalp and count its month calendar |
 | Guardrail | Entries lost or counted twice | Not measured | 0 | Ask each person once a month; compare with memory or a paper mala count |
 | Guardrail | Known mistakes in a text that are still live | Not measured | 0 | Read each text once against its printed source and note the date |
 
@@ -20,7 +20,7 @@
 
 | Part | Its job | Measure | Now | Target | How to check | Helps the main measure by |
 |---|---|---|---|---|---|---|
-| Sync | Bring every phone to the same record | Entries missing after going offline | Not measured | 0 of 20 | Airplane mode, log, reconnect, open on a second phone | Making the record trustworthy |
+| Sync | Bring every phone to the same record | Entries missing after going offline | 0 lost in 15 simulated checks on 29 Dec. Not measured on real phones | 0 of 20 | Airplane mode, log, reconnect, open on a second phone | Making the record trustworthy |
 | Restart, extend and weekly rules | Judge each day correctly | Rules covered by a test: missed, excused, off day, changed target, series | 0 of 5; the logic in `index.html` has no tests | 5 of 5 | A test file beside `tests/jaap-core.test.js` | Never restarting someone by mistake |
 | Sankalp reminders | Reach the person in time | Arrives within 6 minutes of the set time | The job ran all 2,016 times it was due in the week to 29 Dec. Arrival is not recorded | 7 of 7 days on each phone **Confirm** | Note arrivals for a week; job runs with the query below | Preventing forgotten days |
 | Jaap reminders | The same, for Naam Jaap | Deliveries marked sent, out of those due | The job ran all 10,080 times it was due. Deliveries not measured | 95% **Confirm** | Count `delivery_status` in `jaap_delivery_logs` | Bringing people back to the mala |
@@ -40,5 +40,4 @@ group by 1, 2;
 
 ## Known gaps
 
-- **Principle 1:** `flush` in `index.html` removes an entry from the queue if the server refuses it for any reason other than a lost connection. Only the browser console says so.
 - **Principle 7:** the `sankalp` function marks a reminder as given even when no phone accepted it, so a failed reminder can't be seen.
