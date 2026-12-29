@@ -1,5 +1,5 @@
-const VERSION = 'sankalp-v40';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './apple-touch-icon.png', './icons/logo.svg', './vendor/supabase.min.js', './vendor/page-flip.min.js', './vendor/astronomy.min.js', './panchang.js', './jaap.css', './theme.css', './look.css', './sync-core.js', './day-core.js', './jaap-core.js', './jaap.js'];
+const VERSION = 'sankalp-v41';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './apple-touch-icon.png', './icons/logo.svg', './vendor/supabase.min.js', './vendor/page-flip.min.js', './vendor/astronomy.min.js', './panchang.js', './jaap.css', './theme.css', './look.css', './sync-core.js', './day-core.js', './jaap-core.js', './jaap.js', './songs.js', './sing.js', './sing.css'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,6 +17,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname.endsWith('supabase.co')) return; // live data: never cache
+  if (/(^|\.)(youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com)$/.test(url.hostname)) return; // the sing-along player
 
   // App page: network first so updates arrive, cache fallback offline.
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('/index.html'))) {

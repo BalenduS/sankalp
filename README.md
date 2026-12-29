@@ -26,6 +26,9 @@ Any sadhana can be added from the app via **+ → Something else**. To add a pre
 - `day-core.js` puts the line in order and judges calendar days. `theme.css` holds the Light and Diya night colours. `look.css` is loaded last and holds the text sizes, touch sizes and layout.
 - Follow Apple's guidelines when adding to it: use the `--t…` text sizes (they follow the phone's text size), 44px touch areas, 4.5:1 text contrast, and never colour alone.
 
+## Sing along
+A sadhana with an entry in `songs.js` gets a ♪ button (Vagdevi Stavam so far). `sing.js` plays the recording in YouTube's own player and marks each word as it is sung, with its meaning: full song, line by line or word by word. Word times were measured in BalenduS/StotraPathanam (`build/song_vagdevi.py`). The recording is not stored here.
+
 ## Custom domain
 `CNAME` points GitHub Pages at **sankalp.balendu.me**. At your DNS provider add:
 `CNAME  sankalp  →  balendus.github.io`

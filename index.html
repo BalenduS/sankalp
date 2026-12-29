@@ -206,6 +206,7 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var
 <link rel="stylesheet" href="jaap.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="sing.css">
 </head>
 <body>
 <div id="app"></div>
@@ -215,6 +216,8 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var
 <script src="day-core.js"></script>
 <script src="jaap-core.js"></script>
 <script src="jaap.js"></script>
+<script src="songs.js"></script>
+<script src="sing.js"></script>
 <script>
 // ------------------------------------------------------------------ config
 const CFG = { url: 'https://ndmkdkvtpbbsiawnuwuv.supabase.co', key: 'sb_publishable_Lu-_StyBdRFy0Jd5VCmPdw_fiKeeX8m' };
@@ -428,6 +431,15 @@ const DEVI_TEXTS = {
       ['', 'इति श्रीरुद्रयामले गौरीतन्त्रे शिवपार्वतीसंवादे\nकुञ्जिकास्तोत्रं सम्पूर्णम्।\n॥ ॐ तत्सत् ॥', null],
     ],
   },
+  // Sri Vagdevi Stavah, by Sri Sacchidananda Shivabhinava Nrisimha Bharati, Sringeri. Text as on sanskritdocuments.org.
+  vagdevi: {
+    title: 'श्रीवाग्देवीस्तवः', name: 'वाग्देवीस्तवः', short: 'वाग्देवी',
+    rows: [
+      ['', 'वादे शक्तिप्रदात्री प्रणतजनततेः सन्ततं सत्सभायां\nप्रश्नानां दुस्तराणामपि लघु सुसमाधानमाश्वेव वक्तुम् ।\nवागीशाद्यैः सुराग्र्यैर्विविधफलकृते सन्ततं पूज्यमाना\nवाग्देवी वाञ्छितं मे वितरतु तरसा शृङ्गभूभृन्निवासा ॥', 1],
+      ['', 'व्याख्यामुद्राक्षमालाकलशसुलिखितै राजदम्भोजपाणिः\nकाव्यालङ्कारमुख्येष्वपि निशितधियं सर्वशास्त्रेषु तूर्णम् ।\nमूकेभ्योऽप्यार्द्रचित्ता दिशति करुणया या जवात्सा कृपाब्धि-\nर्वाग्देवी वाञ्छितं मे वितरतु तरसा शृङ्गभूभृन्निवासा ॥', 2],
+      ['', 'जाड्यध्वान्तार्कपङ्क्तिस्तनुजितरजनीकान्तगर्वागमानां\nशीर्षैः संस्तूयमाना मुनिवरनिकरैः सन्ततं भक्तिनम्रैः ।\nकारुण्यापारवारान्निधिरगतनयासिन्धुकन्याभिवाद्या\nवाग्देवी वाञ्छितं मे वितरतु तरसा शृङ्गभूभृन्निवासा ॥', 3],
+    ],
+  },
   karyasiddhi: {
     title: 'कार्यसिद्धि हनुमन्मन्त्रः', name: 'कार्यसिद्धि मन्त्रः', short: 'कार्यसिद्धि',
     rows: [
@@ -519,6 +531,7 @@ const DEVI_TEXTS = {
 };
 // Meanings of the Navagraha mantras: [English, Telugu] for the graha, then for each of the four verses
 const NG_MEANING = {
+ "vagdevi": {"about": ["Vagdevi Stavam was composed by Sri Sacchidananda Shivabhinava Nrisimha Bharati, Jagadguru of Sringeri, to Sharada, the goddess of speech. Its three verses ask in turn for command of speech, a sharp mind and her grace.", "శృంగేరి జగద్గురువులు శ్రీ సచ్చిదానంద శివాభినవ నృసింహ భారతీ స్వామివారు వాగ్దేవత అయిన శారదాంబపై రచించిన స్తవం ఇది. ఇందలి మూడు శ్లోకాలు వరుసగా వాక్పటుత్వాన్ని, సూక్ష్మబుద్ధిని, అమ్మ అనుగ్రహాన్ని కోరుతాయి."], "v": [["To the many who bow to her she always gives power in debate in the assembly of the learned, so that they can answer even the hardest questions easily, well and at once. Brahma and the foremost gods worship her constantly for boons of every kind. May Vagdevi, who dwells at Sringeri, swiftly grant what I wish for.", "తనకు నమస్కరించే వారికి, సత్సభలలో వాదించే శక్తిని, ఎంత కష్టమైన ప్రశ్నలకైనా వెంటనే సులభంగా చక్కని సమాధానం చెప్పే నేర్పును ఎల్లప్పుడూ ఇచ్చేది; నానావిధ ఫలాల కోసం బ్రహ్మ మొదలైన దేవశ్రేష్ఠులు నిత్యం పూజించేది, శృంగగిరిపై నివసించే ఆ వాగ్దేవి నా కోరికను త్వరగా తీర్చుగాక."], ["Her lotus hands shine with the gesture of teaching, the rosary, the pot and the book. Tender at heart, she is quick to give even the mute, out of compassion, a keen mind for poetry, poetics and all the shastras. May that ocean of mercy, Vagdevi, who dwells at Sringeri, swiftly grant what I wish for.", "వ్యాఖ్యాముద్ర, అక్షమాల, కలశం, పుస్తకాలతో ప్రకాశించే కరకమలాలు కలది; దయతో కరిగిన మనసుతో, మూగవారికి కూడా కావ్య, అలంకారాది సర్వశాస్త్రాలలో సూక్ష్మబుద్ధిని త్వరగా ప్రసాదించే కృపాసముద్రం, శృంగగిరిపై నివసించే ఆ వాగ్దేవి నా కోరికను త్వరగా తీర్చుగాక."], ["She is a row of suns to the darkness of dullness, and the glow of her form humbles the pride of the moon. The crowns of the Vedas (the Upanishads) praise her, as do hosts of great sages ever bowed in devotion. She is a boundless ocean of compassion, saluted by Parvati and Lakshmi. May Vagdevi, who dwells at Sringeri, swiftly grant what I wish for.", "అజ్ఞానమనే చీకటికి సూర్యుల వరుస వంటిది; తన దేహకాంతితో చంద్రుని గర్వాన్ని జయించినది; వేదశిరస్సులైన ఉపనిషత్తులూ, భక్తితో వినమ్రులైన మునివరుల సమూహాలూ నిత్యం స్తుతించేది; పార్వతీ లక్ష్ములు నమస్కరించే అపార కరుణాసముద్రం, శృంగగిరిపై నివసించే ఆ వాగ్దేవి నా కోరికను త్వరగా తీర్చుగాక."]]},
  "ng_budha": {
   "about": [
    "Budha (Mercury) governs intellect, speech, learning and trade. This mantra is chanted for a clear mind, good communication, and success in studies and business.",
@@ -796,6 +809,14 @@ const KINDS = {
     { n: 'Six months', days: 180, count: 1, d: 'Phala-shruti: fruit in 6 months' },
     { n: 'One year', days: 365, count: 1, d: 'Phala-shruti: siddhi in a year' },
   ] },
+  vagdevi: { title: 'Vagdevi Stavam', unit: 'paath', emoji: '🪷', reader: 'devitext', deity: 'saraswati', texts: ['vagdevi'],
+    about: 'Three verses to Sharada of Sringeri, the goddess of speech, by Jagadguru Sri Sacchidananda Shivabhinava Nrisimha Bharati. Use Sing along to learn it word by word with the recording.',
+    plans: [
+    { n: 'Nitya', days: 40, count: 1, d: '1 paath a day · 40 days' },
+    { n: '21-day sankalp', days: 21, count: 3, d: '3 paaths a day' },
+    { n: 'Navaratri', days: 9, count: 1, d: '1 paath a day · 9 days' },
+    { n: '108 days', days: 108, count: 1, d: '1 paath a day' },
+  ] },
   sundarkand: { title: 'Sundarkand', unit: 'paath', emoji: '📿', deity: 'hanuman', plans: [
     { n: '11 days', days: 11, count: 1, d: '1 paath a day' }, { n: '21 days', days: 21, count: 1, d: '1 paath a day' },
     { n: '40 days', days: 40, count: 1, d: '1 paath a day' }, { n: '7 days', days: 7, count: 1, d: '1 paath a day' },
@@ -827,7 +848,7 @@ const KINDS = {
   ] },
 };
 const kindOf = (s) => KINDS[s.kind] || KINDS.custom;
-const GLYPH = { chalisa: 'ह', saptashloki: 'दु', devi_trayam: 'अ', navagraha: 'न', vishnu: 'वि', ganesha: 'ग', sundarkand: 'सु', bajrang: 'ब', karya_siddhi: 'का', navagraha_japa: 'ग्र', japa: 'ॐ', custom: '✦' };
+const GLYPH = { chalisa: 'ह', saptashloki: 'दु', devi_trayam: 'अ', navagraha: 'न', vishnu: 'वि', ganesha: 'ग', vagdevi: 'वा', sundarkand: 'सु', bajrang: 'ब', karya_siddhi: 'का', navagraha_japa: 'ग्र', japa: 'ॐ', custom: '✦' };
 const glyphOf = (kind) => GLYPH[kind] || '✦';
 KINDS.navagraha.pick = true;
 KINDS.navagraha.parts = { ng_budha: ['बुधः', 'Budha'], ng_guru: ['बृहस्पतिः', 'Guru'], ng_chandra: ['सोमः', 'Chandra'], ng_kuja: ['अङ्गारकः', 'Kuja'], ng_ketu: ['केतुः', 'Ketu'],
@@ -854,6 +875,13 @@ const DEITY = {
     'On the last day, offer prasad (kheer or fruit), recite Durga Ashtottara if you can, and feed a girl child or someone in need.',
   ] },
 };
+DEITY.saraswati = { days: [5], note: '★ Friday is Devi\'s day. Vasanta Panchami and the Saraswati days of Navaratri are the most auspicious.', guide: [
+  'Begin on a Friday, on Vasanta Panchami, or in Navaratri, ideally after the morning bath.',
+  'Sit before Saraswati or Sharadamba, light a diya, keep a book you study beside you, and take the sankalp: your name, the count, the days and your intention.',
+  'While learning, use Sing along: word by word first, then line by line, then the full song.',
+  'If a day is missed, the sankalp restarts from Day 1.',
+  'On the last day, offer prasad and white flowers, and give a book or pen to a student if you can.',
+] };
 DEITY.vishnu = { days: [4, 6], note: '★ Thursday is Vishnu\'s day, and Saturday is Venkateswara\'s. Ekadashi is the most auspicious day to begin.', guide: [
   'From the Mahabharata (Anushasana Parva 149): Bhishma teaches Yudhishthira the thousand names of Vishnu, composed by Veda Vyasa.',
   'Begin on an Ekadashi, a Thursday or a Saturday, ideally in Shukla Paksha, after the morning bath.',
@@ -1090,7 +1118,7 @@ function tap(id, delta) {
   const el = document.querySelector(`.tick[data-id="${id}"]`);
   if (el && delta > 0) floatAt(el, '+' + delta);
 }
-const jaiOf = (s) => ({ devi: 'Jai Mata Di', ganesha: 'Jai Ganesha', vishnu: 'Om Namo Narayanaya' })[kindOf(s).deity] || 'Jai Shri Ram';
+const jaiOf = (s) => ({ devi: 'Jai Mata Di', saraswati: 'Jai Sharade', ganesha: 'Jai Ganesha', vishnu: 'Om Namo Narayanaya' })[kindOf(s).deity] || 'Jai Shri Ram';
 function dayComplete(s) {
   const n = dayNo(s, today());
   if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 80]);
@@ -1559,7 +1587,7 @@ function viewSankalp(id) {
     return { st: z, frac: z === 'part' ? Math.min(1, logOf(id, d) / targetOn(s, d)) : 0, say: SAY[z] || '' };
   };
   const sub = dueNow ? `Day ${dayNo(s, t)} of ${s.total_days}, ends ${dMonth(endDate(s))}` : live && isRunning(s, t) ? `Next on ${dLong(nextOn(s, t))}` : statusText(s);
-  const go = s.unit === 'mala' ? `<button class="btn primary" data-act="japa" data-id="${id}">Count</button>` : k.reader ? `<button class="btn primary" data-act="read" data-id="${id}">Read</button>` : '';
+  const go = s.unit === 'mala' ? `<button class="btn primary" data-act="japa" data-id="${id}">Count</button>` : k.reader ? `<button class="btn primary" data-act="read" data-id="${id}">Read</button>${Sing.has(s) ? `<button class="btn" data-act="sing" data-id="${id}">♪ Sing along</button>` : ''}` : '';
   const set = (key, v) => `<button class="cell kv nav" data-act="edit" data-id="${id}"><span>${key}</span><b>${v}</b>${IC.chev}</button>`;
   return pageBar(`<button class="rbtn txt" data-act="edit" data-id="${id}">Edit</button>`) + bigTitle(esc(s.title), esc(plain(sub)), 'sm')
     + `${s.sankalp || partsLabel(s) ? `<p class="lede">${[esc(s.sankalp || ''), esc(partsLabel(s))].filter(Boolean).join('<br>')}</p>` : ''}
@@ -2020,7 +2048,7 @@ function readerUnits(s, skipIntro) {
         const html = tr(text).replace(/\n/g, '<br>').replace(/\s*॥\s*(ॐ)?$/, (m0, om) => no ? ` ॥ ${no} ॥${om ? ' ' + tr('ॐ') : ''}` : ` ॥${om ? ' ' + tr('ॐ') : ''}`);
         const lab = label ? tr(label) : multi && !first ? tr(T.name) : '';
         U.push({ cls: no ? 'verse' : 'doha', top: first ? `${multi ? `<div class="inv">${pi + 1} / ${parts.length}</div>` : ''}<div class="opener">${tr(T.title)}</div>` : '',
-          label: lab, html, section: multi && first, head: multi && first ? tr(T.name) : (first && no ? tr(label || '') || null : null) });
+          mkey: !multi && NG_MEANING[key] ? key : null, label: lab, html, section: multi && first, head: multi && first ? tr(T.name) : (first && no ? tr(label || '') || null : null) });
         first = false;
       });
     });
@@ -2156,6 +2184,7 @@ function japaSize(n) {
   if (full) japaFlash(`${b} counted · ${full} ${full === 1 ? 'mala' : 'malas'} of ${n} complete`);
 }
 function openReader(id, atStart) {
+  Sing.stop();
   S.reader = id; const s = S.data.sadhanas.find((x) => x.id === id);
   const c = logOf(id, today()), target = s.daily_target;
   const { title, units } = readerUnits(s, S.readIntro === id);
@@ -2170,7 +2199,7 @@ function openReader(id, atStart) {
     ${segs}
     <header ${segs ? '' : 'style="padding-top:calc(var(--safeT) + 10px)"'}><button class="btn sm line" data-act="close-reader" aria-label="Close">✕</button>
       <div class="ttl">${title}${cards ? ` · <span id="rcount">1 of ${units.length}</span>` : ''}</div>
-      <button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button></header>
+      ${Sing.has(s) ? `<button class="aa" data-act="sing" data-id="${s.id}" aria-label="Sing along">♪</button>` : ''}<button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button></header>
     <div class="rset">
       <div class="grp"><div class="seg"><button data-act="rmode" data-id="book">Book</button><button class="${cards ? 'on' : ''}" data-act="rmode" data-id="cards">Cards</button><button class="${cards ? '' : 'on'}" data-act="rmode" data-id="scroll">Scroll</button></div></div>
       <div class="grp"><div class="seg"><button class="${S.script === 'dev' ? 'on' : ''}" data-act="rscript" data-id="dev">अ</button><button class="${S.script === 'tel' ? 'on' : ''}" data-act="rscript" data-id="tel">అ</button></div>
@@ -2201,7 +2230,7 @@ function openBook(s, title, units, doneBtn, atStart, vsn) {
   document.getElementById('layer').innerHTML = `<div class="reader is-book ${S.script === 'tel' ? 'tel' : ''} ${S.rset ? 'show-set' : ''}">
     <header style="padding-top:calc(var(--safeT) + 10px)"><button class="btn sm line" data-act="close-reader" aria-label="Close">✕</button>
       <div class="ttl">${title} · <span id="rcount"></span></div>
-      <button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button></header>
+      ${Sing.has(s) ? `<button class="aa" data-act="sing" data-id="${s.id}" aria-label="Sing along">♪</button>` : ''}<button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button></header>
     ${bookSettings(vsn)}
     <div class="bookwrap" id="bookwrap"><div id="book"></div></div>
     <footer><div class="bnav"><button class="btn line" data-act="bprev" aria-label="Previous page">‹</button>
@@ -2215,8 +2244,9 @@ function openBook(s, title, units, doneBtn, atStart, vsn) {
   const inner = meas.firstChild, pages = [];
   const head = `<div class="btitle">${title}</div><div class="bsub">${esc(kindOf(s).title || s.title)}</div>`;
   let cur = head, count = 0;
-  units.forEach((u) => {
-    const h = scrollHtml([u]);
+  units.forEach((u, ui) => {
+    let h = scrollHtml([u]);
+    if (!ui) h = h.replace(/^<div class="opener">(.*?)<\/div>/, (m, x) => x.endsWith(title) ? '' : m);
     inner.innerHTML = cur + h;
     const over = inner.scrollHeight > inner.clientHeight + 1;
     if (over && (count || cur === head)) { pages.push(cur); cur = h; count = 1; } else { cur += h; count++; }
@@ -2419,14 +2449,15 @@ document.addEventListener('click', async (e) => {
     case 'dec': tap(id, -1); break;
     case 'fill': { const s = sd(); tap(id, s.daily_target - logOf(id, today())); break; }
     case 'read': openReader(id); break;
-    case 'close-reader': try { S.pf && S.pf.destroy(); } catch {} S.pf = null; document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; render(); break;
+    case 'sing': Sing.open(id); break;
+    case 'close-reader': Sing.stop(); try { S.pf && S.pf.destroy(); } catch {} S.pf = null; document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; render(); break;
     case 'reader-done': {
       const rid = S.reader; const s = sd() || S.data.sadhanas.find((x) => x.id === rid);
-      const before = logOf(rid, today()); tap(rid, 1);
+      const sang = Sing.stop(), before = logOf(rid, today()); tap(rid, 1);
       if (before + 1 < s.daily_target) {
         // more paaths today: start the next one straight away (Saptashloki skips the opening dialogue)
         if (['saptashloki', 'devitext'].includes(kindOf(s).reader)) S.readIntro = rid;
-        S.cardPos = null; S.bookPos = null; openReader(rid, true); const rb = document.getElementById('rbody'); if (rb) rb.scrollTop = 0;
+        S.cardPos = null; S.bookPos = null; if (sang) Sing.open(rid); else openReader(rid, true); const rb = document.getElementById('rbody'); if (rb) rb.scrollTop = 0;
         celebrateSmall(`${before + 1} of ${s.daily_target}`);
       } else { try { S.pf && S.pf.destroy(); } catch {} S.pf = null; document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; S.cardPos = null; S.bookPos = null; render(); }
       break; }
