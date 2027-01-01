@@ -2086,12 +2086,6 @@ function readerUnits(s, skipIntro) {
   U.push({ cls: 'doha', label: tr('दोहा'), html: CHALISA.close.map(tr).join('<br>') + `<div class="iti">॥ ${tr('इति')} ॥</div>`, end: true });
   return { title: tr('श्रीहनुमानचालीसा'), units: U };
 }
-function scrollHtml(U) {
-  return U.map((u) => {
-    if (u.cls === 'verse') return `${u.top || ''}${u.head && !u.grp ? `<div class="doha" style="margin:-6px 0 14px"><small>${u.head}</small></div>` : ''}<div class="verse">${u.no ? `<span class="no">${u.no}</span>` : ''}<span class="tx">${u.html}</span></div>`;
-    return `${u.section && u.cls !== 'verse' && u.label !== u.head ? `<div class="doha" style="margin:6px 0 10px"><small>${u.head}</small></div>` : ''}${u.top || ''}<div class="doha"${u.cont ? ' style="margin-top:-18px"' : ''}>${u.label && !u.cont ? `<small>${u.label}</small>` : ''}${u.html}</div>`;
-  }).join('');
-}
 function cardsHtml(U) {
   return `<div class="rprog"><i id="rbar"></i></div><div class="cards" id="cards">${U.map((u, i) =>
     `<section class="rcard${u.cls === 'verse' ? ' v' : ''}${u.grp ? ' grp' : ''}${u.html.replace(/<[^>]+>/g, '').length > 120 ? ' long' : ''}" data-i="${i}"><div class="rcard-in">
@@ -2198,19 +2192,19 @@ function openReader(id, atStart) {
   const settings = readerSettings(kindOf(s).reader === 'vishnu', cards && units.some((u) => u.section) ? units : null);
   const right = `${Sing.has(s) ? `<button class="aa" data-act="sing" data-id="${s.id}" aria-label="Sing along">♪</button>` : ''}<button class="aa" data-act="rset" aria-label="Reading settings" aria-expanded="${!!S.rset}">Aa</button>`;
   if (!cards && !scroll) return Pages.open(s, title, units, doneBtn, atStart, settings, right);
-  document.getElementById('layer').innerHTML = `<div class="reader ${S.script === 'tel' ? 'tel' : ''} ${cards ? 'is-cards has-segs' : ''} ${S.rset ? 'show-set' : ''}">
+  document.getElementById('layer').innerHTML = `<div class="reader ${S.script === 'tel' ? 'tel' : ''} ${cards ? 'is-cards has-segs' : 'flow'} ${S.rset ? 'show-set' : ''}">
     ${segs}
     <header ${segs ? '' : 'style="padding-top:calc(var(--safeT) + 10px)"'}><button class="btn sm line" data-act="close-reader" aria-label="Close">✕</button>
-      <div class="ttl">${title}${cards ? ` · <span id="rcount">1 of ${units.length}</span>` : ''}</div>
+      <div class="ttl">${cards ? title : esc(s.title)}${cards ? ` · <span id="rcount">1 of ${units.length}</span>` : ''}</div>
       ${right}</header>
     ${settings}
     ${cards ? `<div class="body cbody" id="rbody" style="font-size:${S.fs}px">${cardsHtml(units)}</div>`
-      : `<div class="body" id="rbody" style="font-size:${S.fs}px">${scrollHtml(units)}</div>`}
-    <footer>${cards
-      ? `<div class="rfoot2">${hasMean ? `<button class="btn" id="rmean" data-act="mean-cur">${S.script === 'tel' ? 'అర్థం · Meaning' : 'Meaning'}</button>` : ''}
+      : `<div class="fl-bar" aria-hidden="true"><i id="flBar"></i></div><div class="body" id="rbody">${Pages.flow(title, units, doneBtn)}</div>`}
+    ${cards ? `<footer><div class="rfoot2">${hasMean ? `<button class="btn" id="rmean" data-act="mean-cur">${S.script === 'tel' ? 'అర్థం · Meaning' : 'Meaning'}</button>` : ''}
           <button class="btn scr" data-act="rscript" data-id="${S.script === 'tel' ? 'dev' : 'tel'}">${S.script === 'tel' ? 'देवनागरी' : 'తెలుగు లిపి'}</button></div>
-        <div class="cnav"><button class="btn line" data-act="cprev" aria-label="Previous">‹</button><button class="btn primary" id="cnext" data-act="cnext">Next ›</button></div>`
-      : `<button class="btn primary block" data-act="reader-done" style="padding:16px">${doneBtn}</button>`}</footer></div>`;
+        <div class="cnav"><button class="btn line" data-act="cprev" aria-label="Previous">‹</button><button class="btn primary" id="cnext" data-act="cnext">Next ›</button></div></footer>` : ''}</div>`;
+  const fb = document.getElementById('flBar');
+  if (fb) { const el = document.getElementById('rbody'), p = () => { const m = el.scrollHeight - el.clientHeight; fb.style.width = (m > 4 ? Math.min(100, el.scrollTop / m * 100) : 0) + '%'; }; el.addEventListener('scroll', p, { passive: true }); p(); }
   if (cards) initCards(doneBtn, atStart ? 0 : (S.cardPos && S.cardPos.id === id ? S.cardPos.i : 0));
 }
 // ------------------------------------------------------------------ the Aa panel, the same in every mode
@@ -2418,13 +2412,14 @@ document.addEventListener('click', async (e) => {
       if (c >= s.daily_target) { if (s.daily_target === 1) tap(id, -1); else openPage({ k: 'sankalp', id }); }
       else tap(id, 1); break; }
     case 'mean': openMeaning(id); break;
+    case 'flow-mean': { LS.set('flowMean', id); const y = document.getElementById('rbody').scrollTop; openReader(S.reader); document.getElementById('rbody').scrollTop = y; break; }
     case 'mean-cur': { const u = (S.rList || [])[S.cardPos ? S.cardPos.i : 0]; if (u && u.mkey) openMeaning(u.mkey); break; }
     case 'rset': S.rset = !S.rset; document.querySelector('.reader')?.classList.toggle('show-set', S.rset); el.setAttribute('aria-expanded', S.rset); break;
     case 'mean-close': if (e.target === el || el.tagName === 'BUTTON') document.getElementById('mean')?.remove(); break;
     case 'mean-lang': S.meanLang = id; LS.set('meanLang', id); openMeaning(document.getElementById('mean').dataset.key); break;
     case 'cprev': goCard(-1); break;
     case 'cnext': goCard(1); break;
-    case 'font': { S.fs = Math.min(34, Math.max(16, S.fs + +id)); LS.set('fs', S.fs); if (document.getElementById('pgs')) openReader(S.reader); else document.getElementById('rbody').style.fontSize = S.fs + 'px'; break; }
+    case 'font': { S.fs = Math.min(34, Math.max(16, S.fs + +id)); LS.set('fs', S.fs); if (document.getElementById('pgs')) openReader(S.reader); else (document.querySelector('.flow .pg-in') || document.getElementById('rbody')).style.fontSize = S.fs + 'px'; break; }
     case 'script': S.script = id; LS.set('script', id); render(); break;
     case 'new': openNew(); break;
     case 'edit': openEdit(id); break;

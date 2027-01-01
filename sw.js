@@ -1,4 +1,4 @@
-const VERSION = 'sankalp-v42';
+const VERSION = 'sankalp-v43';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './apple-touch-icon.png', './icons/logo.svg', './vendor/supabase.min.js', './vendor/astronomy.min.js', './panchang.js', './jaap.css', './theme.css', './look.css', './sync-core.js', './day-core.js', './jaap-core.js', './jaap.js', './songs.js', './sing.js', './sing.css', './pages.js', './pages.css'];
 
 self.addEventListener('install', (e) => {

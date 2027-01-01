@@ -18,15 +18,17 @@ const Pages = (() => {
 
   let G = null; // the open book: { s, pages, n }
   const $ = (id) => document.getElementById(id);
-  const row = (html, say) => {
+  const row = (html, say, mean) => {
     const iti = (html.match(/<div class="iti">.*?<\/div>/) || [''])[0], { n, t } = cutNo(html.replace(iti, ''));
     const lines = t.replace(/\s+([।॥])/g, '\u00a0$1').split(/<br\s*\/?>/).map((x) => x.trim()).filter(Boolean).map((x) => `<span class="pg-l">${x}</span>`).join('');
-    return { n, html: `<div class="pg-r"><span class="pg-n">${n ?? ''}</span><div class="pg-t">${say ? `<small>${say}</small>` : ''}${lines}${iti}</div></div>` };
+    return { n, html: `<div class="pg-r"><span class="pg-n">${n ?? ''}</span><div class="pg-t">${say ? `<small>${say}</small>` : ''}${lines}${iti}${mean ? `<p class="pg-mean">${mean}</p>` : ''}</div></div>` };
   };
   const meaningBtn = (key) => `<button class="btn sm pg-m" data-act="mean" data-id="${key}">${S.script === 'tel' ? 'అర్థం' : 'Meaning'}</button>`;
 
-  function blocksOf(title, units, doneBtn) {
-    const B = [];
+  // flow: for the Scroll view, where a verse's meaning can sit under it ('' is off, 'en', 'te')
+  function blocksOf(title, units, doneBtn, flow) {
+    const B = [], li = flow === 'te' ? 1 : 0;
+    const mean = (key, i) => { const v = flow && key && NG_MEANING[key].v[i]; return v ? esc(v[li]) : ''; };
     units.forEach((u, i) => {
       let head = '';
       if (u.pre) head += `<div class="pg-pre">${u.pre}</div>`;
@@ -34,9 +36,9 @@ const Pages = (() => {
       const first = !i && !u.solo && !u.part, op = u.open || '';
       if (first && !(op && op.includes(title))) head += `<h1 class="pg-h">${title}</h1>`;
       if (op) head += first && !op.includes(title) ? `<div class="pg-op">${op}</div>` : `<h1 class="pg-h">${op}</h1>`;
-      if (u.mkey && (u.solo || !i)) head += meaningBtn(u.mkey);
+      if (flow === undefined && u.mkey && (u.solo || !i)) head += meaningBtn(u.mkey);
       const say = u.say !== undefined ? u.say : u.cls === 'verse' ? (u.head || '') : (u.cont ? '' : u.label || '');
-      const rows = u.gv ? u.gv.map((g) => row(g)) : [row(u.html, say)];
+      const rows = u.gv ? u.gv.map((g, j) => row(g, '', mean(u.mkey, j))) : [row(u.html, say, mean(u.mkey, i))];
       B.push({ u: i, solo: !!u.solo, brk: !!(u.part && i), name: u.name || '', nums: u.solo ? [] : rows.map((r) => r.n).filter((x) => x != null), html: (head ? `<div class="pg-hd">${head}</div>` : '') + rows.map((r) => r.html).join('') });
     });
     B.push({ u: units.length - 1, end: true, nums: [], name: B.length ? B[B.length - 1].name : '', solo: false,
@@ -70,6 +72,12 @@ const Pages = (() => {
     if (!again && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (G === me && $('pgs')) fill(); });
   }
 
+  // the whole text in one column, set like the pages
+  function flow(title, units, doneBtn) {
+    const has = units.some((u) => u.mkey), now = has ? LS.get('flowMean', S.script === 'tel' ? 'te' : 'en') : '';
+    const pick = has ? `<div class="pg-hd pg-pick"><span id="fmLab">Meaning</span><div class="seg" role="group" aria-labelledby="fmLab">${[['', 'Off'], ['en', 'English'], ['te', 'తెలుగు']].map(([id, l]) => `<button class="${now === id ? 'on' : ''}" aria-pressed="${now === id}" data-act="flow-mean" data-id="${id}">${l}</button>`).join('')}</div></div>` : '';
+    return `<div class="pg-in ${now ? 'has-mean' : ''}" style="font-size:${S.fs}px">${pick}${blocksOf(title, units, doneBtn, now).map((b) => `<div class="pg-b${b.solo || b.brk ? ' pg-sec' : ''}">${b.html}</div>`).join('')}</div>`;
+  }
   function fill() {
     const box = $('pgs'); if (!box || !box.clientWidth) return;
     const keepU = S.pagePos && S.pagePos.id === G.id ? S.pagePos.u : 0;
@@ -116,6 +124,6 @@ const Pages = (() => {
     document.addEventListener('click', (e) => { if (!S.rset || !document.querySelector('.reader') || e.target.closest('.rset,.aa')) return;
       S.rset = false; document.querySelector('.reader').classList.remove('show-set'); document.querySelector('[data-act=rset]')?.setAttribute('aria-expanded', 'false'); });
   }
-  return { open, turn, split, cutNo, span };
+  return { open, flow, turn, split, cutNo, span };
 })();
 if (typeof module !== 'undefined') module.exports = Pages;

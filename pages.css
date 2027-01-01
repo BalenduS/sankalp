@@ -46,3 +46,22 @@
 .rset .big2{font-size:var(--t22)}
 .rset .scr button{font-family:"Noto Serif Telugu","Noto Serif Devanagari",serif}
 .rset .lab{padding-left:4px}
+
+/* ---- Scroll view: the same setting as the pages, in one column ---- */
+.reader.flow{background:var(--paper)}
+.reader.flow header .ttl{font-family:var(--font)}
+.reader.flow .body{max-width:none;padding:14px 20px calc(var(--safeB) + 40px) 12px}
+.fl-bar{height:3px;flex:none;margin:0 20px;border-radius:2px;overflow:hidden}
+.fl-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px}
+.flow .pg-b{padding-bottom:1.15em}
+.flow .pg-b.pg-sec{padding-top:1.4em;padding-bottom:1.4em}
+.flow .pg-sec:first-of-type{padding-top:0}
+.flow .pg-in .pg-h{font-size:1.7em}
+.pg-pick{display:flex;align-items:center;gap:12px;padding-bottom:16px}
+.pg-pick>*{font-family:var(--font);font-size:var(--t15);line-height:1.3;font-weight:400}
+.pg-pick>span{color:var(--muted)}
+.pg-pick .seg button{padding-inline:12px}
+.pg-in .pg-mean{margin:.35em 0 0;font-family:var(--font),"Noto Sans Telugu";font-size:max(.77em,1rem);font-weight:400;line-height:1.5;color:var(--muted)}
+.has-mean .pg-b{padding-bottom:1.5em}
+.has-mean .pg-r+.pg-r{margin-top:1.3em}
+.flow .pg-done{margin-top:8px}
