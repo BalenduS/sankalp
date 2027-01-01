@@ -7,13 +7,15 @@
 <meta name="description" content="Hanuman Chalisa & sadhana tracker for the family">
 <meta name="theme-color" content="#F2F2F7">
 <script>
-// theme before first paint: 'day' (Morning Light, default), 'night' (Diya Night) or 'auto' (follow the phone)
+// theme before first paint: 'day' (Morning Light, default), 'night' (Diya Night), 'auto' (follow the phone),
+// or a scene: 'dawn', 'deepa', 'lamps', 'lotus' (scenes.js; the same four bar colours are there)
 (function () {
   var t = 'day'; try { t = JSON.parse(localStorage.getItem('sk.theme')) || 'day'; } catch (e) {}
   var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   var eff = t === 'auto' ? (dark ? 'night' : 'day') : t;
-  document.documentElement.dataset.theme = eff;
-  document.querySelector('meta[name=theme-color]').content = eff === 'night' ? '#000000' : '#F2F2F7';
+  var bar = {dawn:'#0B1440',deepa:'#160A04',lamps:'#0D0A26',lotus:'#06403A'}[eff];
+  document.documentElement.dataset.theme = eff; if (bar) document.documentElement.dataset.scene = eff;
+  document.querySelector('meta[name=theme-color]').content = bar || (eff === 'night' ? '#000000' : '#F2F2F7');
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -207,6 +209,7 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="sing.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="scenes.css">
 </head>
 <body>
 <div id="app"></div>
@@ -219,6 +222,7 @@ details.guide ul{padding-left:18px;margin:8px 0 0;line-height:1.55;font-size:var
 <script src="songs.js"></script>
 <script src="sing.js"></script>
 <script src="pages.js"></script>
+<script src="scenes.js"></script>
 <script>
 // ------------------------------------------------------------------ config
 const CFG = { url: 'https://ndmkdkvtpbbsiawnuwuv.supabase.co', key: 'sb_publishable_Lu-_StyBdRFy0Jd5VCmPdw_fiKeeX8m' };
@@ -1121,6 +1125,7 @@ function tap(id, delta) {
 }
 const jaiOf = (s) => ({ devi: 'Jai Mata Di', saraswati: 'Jai Sharade', ganesha: 'Jai Ganesha', vishnu: 'Om Namo Narayanaya' })[kindOf(s).deity] || 'Jai Shri Ram';
 function dayComplete(s) {
+  Scenes.subject(s);
   const n = dayNo(s, today());
   if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 80]);
   const last = doneCount(s) >= s.total_days;
@@ -1218,6 +1223,7 @@ function toast(msg, ms = 2600) {
   document.body.appendChild(el); setTimeout(() => el.remove(), ms);
 }
 function celebrate(title, sub, icon = '') {
+  if (Scenes.on()) return Scenes.finale(title, sub);
   const b = document.createElement('div'); b.className = 'burst';
   const icons = ['🌼', '🌸', '🪔', '🚩', '✨', '🌺'];
   for (let i = 0; i < 26; i++) {
@@ -1249,6 +1255,7 @@ function floatAt(el, text) {
   document.body.appendChild(f); setTimeout(() => f.remove(), 950);
 }
 function petalRain(n = 34) {
+  if (Scenes.on()) return;
   const box = document.createElement('div'); box.className = 'rain';
   const icons = ['🌼', '🌸', '🌺', '🏵️', '✨'];
   for (let i = 0; i < n; i++) {
@@ -1303,7 +1310,7 @@ function render() {
   // a background sync must not redraw an unchanged screen: it would restart charts and drop what is being typed
   if (!enter && html === lastHtml && app.firstChild) { renderSync(); return; }
   lastHtml = html; app.innerHTML = html;
-  Jaap.afterRender();
+  Jaap.afterRender(); Scenes.sync(); Scenes.thumbs();
   if (pg && pg.k === 'settings') showAppVersion();
 }
 const tabBtn = (id, label) => `<button class="${S.tab === id ? 'on' : ''}"${S.tab === id && !S.page ? ' aria-current="page"' : ''} data-act="tab" data-id="${id}"><svg viewBox="0 0 25 25" aria-hidden="true">${TAB_ICON[id]}</svg>${label}</button>`;
@@ -1455,6 +1462,8 @@ function practiceRow(s, t) {
   const go = done ? '' : s.unit === 'mala' ? ['japa', 'Count'] : k.reader ? ['read', 'Read'] : '';
   return `<div class="srow${done ? ' done' : ''}" data-id="${s.id}">${tickBtn(s, c)}<button class="tx" data-act="open" data-id="${s.id}"><span class="t1">${esc(s.title)}</span><span class="t2">${meta}</span></button>${go ? `<button class="go" data-act="${go[0]}" data-id="${s.id}" aria-label="${go[1]} ${esc(s.title)}">${go[1]}</button>` : ''}</div>`;
 }
+// room for the scene under a heading; it takes no space in the plain themes
+const sceneGap = '<div class="sc-gap" aria-hidden="true"></div>';
 function viewToday() {
   const t = today(), now = new Date(), mine = S.data.sadhanas.filter((s) => s.member_id === S.me);
   const due = mine.filter((s) => isDue(s, t)), kept = due.filter((s) => logOf(s.id, t) >= s.daily_target);
@@ -1462,7 +1471,7 @@ function viewToday() {
     .map((s) => ({ s, at: isRunning(s, t) ? nextOn(s, t) : s.start_date })).sort((a, b) => a.at.localeCompare(b.at));
   const p = panchangNow();
   const sub = [dMonth(t), p ? `${p.tithi.name} until ${till(p.tithi.end)}` : '', due.length ? (kept.length === due.length ? 'all done' : `${kept.length} of ${due.length} done`) : ''].filter(Boolean).join(', ');
-  let html = topBar() + bigTitle(fmt(t, { weekday: 'long' }), sub);
+  let html = topBar() + bigTitle(fmt(t, { weekday: 'long' }), sub) + sceneGap;
   if (!standalone() && !LS.get('installDismissed', false)) {
     html += `<div class="banner"><b>Install Sankalp</b>Put it on your home screen. It opens full screen, and reminders on iPhone need it.
       <div class="actions"><button class="btn primary sm" data-act="install">Install app</button><button class="btn sm" data-act="install-later">Not now</button></div></div>`;
@@ -1591,7 +1600,7 @@ function viewSankalp(id) {
   const go = s.unit === 'mala' ? `<button class="btn primary" data-act="japa" data-id="${id}">Count</button>` : k.reader ? `<button class="btn primary" data-act="read" data-id="${id}">Read</button>${Sing.has(s) ? `<button class="btn" data-act="sing" data-id="${id}">♪ Sing along</button>` : ''}` : '';
   const set = (key, v) => `<button class="cell kv nav" data-act="edit" data-id="${id}"><span>${key}</span><b>${v}</b>${IC.chev}</button>`;
   return pageBar(`<button class="rbtn txt" data-act="edit" data-id="${id}">Edit</button>`) + bigTitle(esc(s.title), esc(plain(sub)), 'sm')
-    + `${s.sankalp || partsLabel(s) ? `<p class="lede">${[esc(s.sankalp || ''), esc(partsLabel(s))].filter(Boolean).join('<br>')}</p>` : ''}
+    + (Scenes.theme() === 'lamps' ? '<div class="sc-gap tall"></div><p class="sc-pick" id="scPick" role="status">Slide across the lamps to see each day</p>' : sceneGap) + `${s.sankalp || partsLabel(s) ? `<p class="lede">${[esc(s.sankalp || ''), esc(partsLabel(s))].filter(Boolean).join('<br>')}</p>` : ''}
     ${dueNow ? `${multi ? `<div class="card step"><button data-act="dec" data-id="${id}" aria-label="Take one away" ${c ? '' : 'disabled'}>${IC.minus}</button><div><b>${c} of ${s.daily_target}</b><span>${esc(s.unit)}s today</span></div><button data-act="inc" data-id="${id}" aria-label="Add one">${IC.plus}</button></div>` : ''}
       <div class="pair">${go}${done && !multi ? `<button class="btn" data-act="dec" data-id="${id}">Undo today</button>` : done ? '' : `<button class="btn${go ? '' : ' primary'}" data-act="fill" data-id="${id}">${multi ? 'Mark all done' : 'Mark done'}</button>`}</div>`
       : live && k.reader && isRunning(s, t) ? `<div class="pair">${go}</div>` : ''}
@@ -1603,8 +1612,9 @@ function viewSankalp(id) {
 function applyTheme(t) {
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   const eff = t === 'auto' ? (dark ? 'night' : 'day') : t;
-  document.documentElement.dataset.theme = eff;
-  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = eff === 'night' ? '#000000' : '#F2F2F7';
+  const root = document.documentElement, scene = Scenes.has(eff); root.dataset.theme = eff; if (scene) root.dataset.scene = eff; else delete root.dataset.scene;
+  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = scene ? Scenes.META[eff].bar : eff === 'night' ? '#000000' : '#F2F2F7';
+  Scenes.sync();
 }
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (LS.get('theme', 'day') === 'auto') applyTheme('auto'); });
 function viewSettings() {
@@ -1615,6 +1625,7 @@ function viewSettings() {
   <h2>You</h2><div class="group"><div class="cell field">${avatar(m, 40)}<input id="myname" aria-label="Your name" value="${esc(m.name)}" maxlength="30"><button class="go" data-act="savename">Save</button></div>
     <div class="cell colors" role="group" aria-label="Your colour">${COLORS.map((c, i) => `<button class="${c === m.color ? 'on' : ''}" aria-pressed="${c === m.color}" data-act="color" data-id="${c}" style="--c:${c}" aria-label="${['Orange', 'Blue', 'Green', 'Purple', 'Red', 'Gold'][i]}"></button>`).join('')}</div></div>
   <h2>Appearance</h2><div class="seg wide" role="group" aria-label="Appearance">${seg(th === 'day', 'theme', 'day', 'Light')}${seg(th === 'night', 'theme', 'night', 'Diya night')}${seg(th === 'auto', 'theme', 'auto', 'Automatic')}</div>
+  <div class="ths" role="group" aria-label="Themes that move">${Object.entries(Scenes.META).map(([k, x]) => `<button class="th${th === k ? ' on' : ''}" aria-pressed="${th === k}" data-act="theme" data-id="${k}"><canvas data-th="${k}" aria-hidden="true"></canvas><span class="t1">${x.name}</span><span class="t2">${x.say}</span></button>`).join('')}</div>
   <h2>Script for texts</h2><div class="seg wide" role="group" aria-label="Script for texts">${seg(S.script === 'dev', 'script', 'dev', 'देवनागरी', 'hi')}${seg(S.script === 'tel', 'script', 'tel', 'తెలుగు', 'te')}</div>
   <h2>Reminders</h2>${!pushSupported() ? `<p class="lede">${isIOS ? 'Tap Share, then Add to Home Screen, and open Sankalp from there to turn on reminders. Needs iOS 16.4 or later.' : 'This browser does not support notifications.'}</p>`
     : `<div class="group"><div class="cell kv"><span>Reminders on this phone</span>${sw(pushOn(), pushOn() ? 'push-off' : 'push', 'Reminders on this phone')}</div>${pushOn() ? navRow('push-test', '', 'Send a test reminder', '') : ''}</div>
@@ -2143,6 +2154,7 @@ function paintJapa(pop) {
     </div>
     <div class="jc-foot"><button class="jc-ghost" data-act="jp-undo" ${!n && !c ? 'disabled' : ''}>Undo</button>
       <button class="jc-main ${done ? 'off' : ''}" data-act="jp-fill" ${done ? 'disabled' : ''}>${done ? 'Done for today' : `Mark ${size} done`}</button></div></div>`;
+  Scenes.count(done ? size : n, size, done);
   const ring = document.getElementById('jc-ring');
   ring.addEventListener('pointerdown', (e) => { e.preventDefault(); japaTap(); });
   ring.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); japaTap(); } });
@@ -2200,11 +2212,12 @@ function openReader(id, atStart) {
     ${settings}
     ${cards ? `<div class="body cbody" id="rbody" style="font-size:${S.fs}px">${cardsHtml(units)}</div>`
       : `<div class="fl-bar" aria-hidden="true"><i id="flBar"></i></div><div class="body" id="rbody">${Pages.flow(title, units, doneBtn)}</div>`}
+    ${sceneGap}
     ${cards ? `<footer><div class="rfoot2">${hasMean ? `<button class="btn" id="rmean" data-act="mean-cur">${S.script === 'tel' ? 'అర్థం · Meaning' : 'Meaning'}</button>` : ''}
           <button class="btn scr" data-act="rscript" data-id="${S.script === 'tel' ? 'dev' : 'tel'}">${S.script === 'tel' ? 'देवनागरी' : 'తెలుగు లిపి'}</button></div>
         <div class="cnav"><button class="btn line" data-act="cprev" aria-label="Previous">‹</button><button class="btn primary" id="cnext" data-act="cnext">Next ›</button></div></footer>` : ''}</div>`;
   const fb = document.getElementById('flBar');
-  if (fb) { const el = document.getElementById('rbody'), p = () => { const m = el.scrollHeight - el.clientHeight; fb.style.width = (m > 4 ? Math.min(100, el.scrollTop / m * 100) : 0) + '%'; }; el.addEventListener('scroll', p, { passive: true }); p(); }
+  if (fb) { const el = document.getElementById('rbody'), p = () => { const m = el.scrollHeight - el.clientHeight; fb.style.width = (m > 4 ? Math.min(100, el.scrollTop / m * 100) : 0) + '%'; Scenes.sync(); }; el.addEventListener('scroll', p, { passive: true }); p(); }
   if (cards) initCards(doneBtn, atStart ? 0 : (S.cardPos && S.cardPos.id === id ? S.cardPos.i : 0));
 }
 // ------------------------------------------------------------------ the Aa panel, the same in every mode
@@ -2249,7 +2262,7 @@ function initCards(doneBtn, startAt) {
     const last = i === n - 1;
     next.textContent = last ? doneBtn : (U[i + 1] && U[i + 1].nl ? `Next · ${U[i + 1].nl}` : 'Next ›'); next.dataset.act = last ? 'reader-done' : 'cnext';
     next.classList.toggle('finish', last);
-    S.cardPos = { id: S.reader, i };
+    S.cardPos = { id: S.reader, i }; Scenes.sync();
     const j = document.getElementById('rjump');
     if (j) { let v = 0; [...j.options].forEach((o) => { if (+o.value <= i) v = o.value; }); j.value = String(v); }
     if (navigator.vibrate) navigator.vibrate(6);
@@ -2267,7 +2280,18 @@ function initCards(doneBtn, startAt) {
     jump.addEventListener('change', () => { box.scrollLeft = +jump.value * box.clientWidth; setActive(+jump.value); });
   }
 }
-function celebrateSmall(text) {
+// one paath read to the end
+function doneReading(s) {
+      const rid = s.id, sang = Sing.stop(), before = logOf(rid, today()); tap(rid, 1);
+      if (before + 1 < s.daily_target) {
+        // more paaths today: start the next one straight away (Saptashloki skips the opening dialogue)
+        if (['saptashloki', 'devitext'].includes(kindOf(s).reader)) S.readIntro = rid;
+        S.cardPos = null; S.pagePos = null; if (sang) Sing.open(rid); else openReader(rid, true); const rb = document.getElementById('rbody'); if (rb) rb.scrollTop = 0;
+        celebrateSmall(`${(s.unit || 'paath').replace(/^./, (x) => x.toUpperCase())} ${before + 1} of ${s.daily_target}`, s);
+      } else { document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; S.cardPos = null; S.pagePos = null; render(); }
+}
+function celebrateSmall(text, s) {
+  if (Scenes.on()) { Scenes.subject(s); return Scenes.finale(text, 'The next one begins', 2200); }
   const m = document.createElement('div'); m.className = 'center-msg';
   m.innerHTML = `<div><span class="big">🙏</span>${esc(text)}<small>Next paath begins</small></div>`;
   document.body.appendChild(m); setTimeout(() => m.remove(), 1600);
@@ -2394,14 +2418,8 @@ document.addEventListener('click', async (e) => {
     case 'close-reader': Sing.stop(); document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; render(); break;
     case 'reader-done': {
       const rid = S.reader; const s = sd() || S.data.sadhanas.find((x) => x.id === rid);
-      const sang = Sing.stop(), before = logOf(rid, today()); tap(rid, 1);
-      if (before + 1 < s.daily_target) {
-        // more paaths today: start the next one straight away (Saptashloki skips the opening dialogue)
-        if (['saptashloki', 'devitext'].includes(kindOf(s).reader)) S.readIntro = rid;
-        S.cardPos = null; S.pagePos = null; if (sang) Sing.open(rid); else openReader(rid, true); const rb = document.getElementById('rbody'); if (rb) rb.scrollTop = 0;
-        celebrateSmall(`${before + 1} of ${s.daily_target}`);
-      } else { document.getElementById('layer').innerHTML = ''; S.reader = null; S.readIntro = null; S.cardPos = null; S.pagePos = null; render(); }
-      break; }
+      if (Scenes.theme() === 'deepa' && logOf(rid, today()) < s.daily_target && !document.querySelector('.reader.sg')) { Scenes.wick(s, () => doneReading(s)); break; }
+      doneReading(s); break; }
     case 'rscript': S.script = id; LS.set('script', id); openReader(S.reader); break;
     case 'rmode': S.readMode = id; LS.set('readMode', id); openReader(S.reader); break;
     case 'vsnmode': S.vsnFull = id === 'full'; LS.set('vsnFull', S.vsnFull); S.cardPos = null; S.pagePos = null; openReader(S.reader, true); break;

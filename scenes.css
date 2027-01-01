@@ -1,0 +1,97 @@
+/* The four scene themes: their colours, and how the screens make room for the picture. Loaded last. See scenes.js. */
+html[data-scene]{--ink:#FFFFFF;--head:#FFFFFF;--accent:#FFB54A;--accentInk:#FFC978;--onAccent:#1B1204;--mari:#FFC978;--kum:#FF8A80;--miss:#FFA299;--ok:#5FD3A0;--okSoft:#173B32;--tab:#F0F0F5;--now:#FF8A80;--railD:#FFC45C;
+  --saffron:var(--accent);--saffron2:#D99A3A;--deep:var(--accentInk);--gold:var(--accent);--gold2:#D99A3A;--goldDeep:var(--accentInk);--amber:#FFC45C;--h4:#FFB54A;--paper:var(--bg);--sel:rgba(255,181,74,.18);--edge:rgba(255,255,255,.12);--shadow:none;--lift:none;--float:0 6px 24px rgba(0,0,0,.45);color-scheme:dark}
+html[data-theme="dawn"]{--bg:#0F2347;--card:#1C3763;--muted:#BDCBE6;--line:#35507F;--line2:#294370;--soft:#294370;--accentSoft:#4A4038;--mariSoft:#4A4038;--goldSoft:#4A4038;--missSoft:#4B2C41;--tick:#9DB1D6;--track:#46618F;--chev:#9DB1D6;--h0:#294370;--h1:#54503F;--h2:#8A7040;--h3:#C59343;--teal:#0F2347;--glass:rgba(30,57,102,.82);--tabcut:#1E3966;--railN:#6E86C4}
+html[data-theme="deepa"]{--bg:#140A05;--card:#2B1A10;--muted:#DCC3A8;--line:#4C3322;--line2:#3B2617;--soft:#3B2617;--accentSoft:#4A2F12;--mariSoft:#4A2F12;--goldSoft:#4A2F12;--missSoft:#4A1F18;--tick:#B39479;--track:#5C412D;--chev:#B39479;--h0:#3B2617;--h1:#5A3A18;--h2:#8A5A22;--h3:#C5862F;--teal:#140A05;--glass:rgba(48,30,18,.82);--tabcut:#301E12;--railN:#8A6A9C}
+html[data-theme="lamps"]{--bg:#120E2C;--card:#27204C;--muted:#C9C1E8;--line:#443B72;--line2:#352D5F;--soft:#352D5F;--accentSoft:#4B3540;--mariSoft:#4B3540;--goldSoft:#4B3540;--missSoft:#4E2443;--tick:#A79DD0;--track:#544A85;--chev:#A79DD0;--h0:#352D5F;--h1:#5A4450;--h2:#8C6548;--h3:#C78D44;--teal:#120E2C;--glass:rgba(44,36,84,.82);--tabcut:#2C2454;--railN:#7D72C0}
+html[data-theme="lotus"]{--bg:#043532;--card:#0E4F49;--muted:#B5DBD4;--line:#2B6C65;--line2:#1D5E57;--soft:#1D5E57;--accent:#FFC45C;--accentInk:#FFD486;--accentSoft:#3E5A3C;--mariSoft:#3E5A3C;--goldSoft:#3E5A3C;--missSoft:#4D3A3E;--tick:#8FC0B7;--track:#3F7C74;--chev:#8FC0B7;--h0:#1D5E57;--h1:#4B7350;--h2:#8A9152;--h3:#C9AC57;--teal:#043532;--glass:rgba(16,84,78,.82);--tabcut:#10544E;--railN:#4F8FB8}
+html[data-scene] .seg button.on{background:var(--accent);color:var(--onAccent)}
+html[data-scene] .toast{background:#FFFFFF;color:#1B1204}
+html[data-scene] .sheet,html[data-scene] .mean-in{--bg:var(--card);border:1px solid var(--line)}
+
+/* ---- the picture ---- */
+#scene{display:block;pointer-events:none}
+#scene.hero{position:absolute;top:0;left:0;z-index:0;-webkit-mask-image:linear-gradient(#000 calc(100% - 84px),transparent);mask-image:linear-gradient(#000 calc(100% - 84px),transparent)}
+#scene.read,#scene.count{position:fixed;inset:0;z-index:49}
+#scene.fin{position:fixed;inset:0;z-index:97}
+html[data-scene] .wrap{position:relative;z-index:1}
+.sc-gap,.sc-pick{display:none}
+html[data-scene] .sc-gap{display:block;height:clamp(150px,25dvh,212px)}
+html[data-scene] .sc-gap.tall{height:clamp(220px,37dvh,320px);margin:0 -16px;touch-action:pan-y}
+html[data-scene] .sc-pick{display:block;text-align:center;font-size:var(--t15);line-height:1.35;color:var(--muted);margin:10px 8px 16px;min-height:1.35em}
+html[data-scene] .big,html[data-scene] .reader header .ttl{text-shadow:0 1px 8px rgba(0,0,0,.35)}
+html[data-scene] .big p{color:#E4E6F2}
+html[data-scene] .rbtn:not(.me){background:var(--glass)}
+
+/* ---- Settings: a picture of each theme ---- */
+.ths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.th{text-align:left;background:var(--card);border-radius:var(--r);padding:8px 8px 12px;position:relative;display:block}
+.th canvas{display:block;width:100%;aspect-ratio:8/5;border-radius:15px;background:#111}
+.th .t1,.th .t2{padding:0 8px}.th .t1{margin-top:9px;font-weight:600}.th .t2{font-size:var(--t13)}
+.th.on{box-shadow:0 0 0 3px var(--accent)}
+.th.on::after{content:"✓";position:absolute;top:15px;right:15px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--onAccent);font-size:15px;font-weight:700;line-height:26px;text-align:center}
+
+/* ---- readers: the text stands in the sky, the subject under it ---- */
+html[data-scene] .reader:not(.sg){background:transparent}
+html[data-scene] .reader:not(.sg) .sc-gap{flex:none;height:clamp(96px,22dvh,190px)}
+html[data-scene] .reader:not(.sg) header .btn.line,html[data-scene] .reader:not(.sg) header .aa{background:rgba(8,12,36,.5);color:#fff}
+html[data-scene] .reader:not(.sg) header .ttl,html[data-scene] .reader:not(.sg) .pg-w{color:#fff}
+html[data-scene] .reader:not(.sg) .pg-in,html[data-scene] .reader:not(.sg) .rcard{text-shadow:0 1px 10px rgba(0,0,0,.45);--muted:#EDE6DC;--accent:#FFD08A;--accentInk:#FFD9A0}
+html[data-scene] .reader:not(.sg) .pg-in .btn,html[data-scene] .reader:not(.sg) .pg-in .seg{text-shadow:none}
+html[data-scene] .reader .pg-in .pg-done{background:#FFB54A;color:#1B1204}
+html[data-scene] .reader:not(.sg) .pg-in .pg-m,html[data-scene] .reader:not(.sg) .rfoot2 .btn,html[data-scene] .reader:not(.sg) .cnav .btn.line{background:rgba(8,12,36,.5);color:#fff}
+html[data-scene] .reader:not(.sg) .pg-pick .seg{background:rgba(8,12,36,.5)}
+html[data-scene] .pg footer input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) calc(13px + (100% - 26px)*var(--f,0)),rgba(255,255,255,.4) 0)}
+html[data-scene] .pg footer input::-moz-range-track{background:rgba(255,255,255,.4)}
+html[data-scene] .fl-bar{background:rgba(255,255,255,.18)}
+html[data-scene] .reader.flow .body{padding-bottom:40px;-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+html[data-scene] .rcard-in{background:none;border:0;box-shadow:none;min-height:0}
+html[data-scene] .rcard .ctext,html[data-scene] .rcard:not(.v) .ctext{color:#fff}
+
+/* one verse at a time, set in the middle */
+.one .pg-p{display:flex;padding:8px 22px}
+.one .pg-in{margin:auto;width:100%;text-align:center;line-height:1.6}
+.one .pg-r{display:block}
+.one .pg-n{display:block;text-align:center;font-size:.68em;line-height:1.5;margin-bottom:.3em}
+.one .pg-n:empty{display:none}
+.one .pg-l{padding:0;text-indent:0;text-wrap:balance}
+.one .pg-l+.pg-l{margin-top:.12em}
+.one .pg-hd{padding:0}
+.one .pg-l .opener,.one .pg-l .inv{text-align:center}
+.one .pgs.meas .pg-in{margin:0 auto}
+@media (prefers-reduced-motion:no-preference){
+  .one .w{display:inline-block;max-width:100%;opacity:0;transition:opacity .2s}
+  .one .pg-p.cur .w{opacity:1;animation:wordin .6s cubic-bezier(.2,.8,.2,1) calc(var(--i)*65ms) backwards}
+  @keyframes wordin{from{opacity:0;transform:translateY(12px);filter:blur(6px)}}
+}
+
+/* ---- counters ---- */
+html[data-scene] .jc,html[data-scene] .jp-counter{background:transparent}
+html[data-scene] .jp-counter{--card:rgba(6,10,30,.5);--line:rgba(255,255,255,.28);--muted:#E9EAF3}
+html[data-scene] .jc-sub,html[data-scene] .jc-of,html[data-scene] .jc-hint{color:#E9EAF3}
+html[data-scene] .jc-ring circle.bg{fill:rgba(6,10,30,.5)}
+html[data-scene] .jc-ghost,html[data-scene] .jc-main.off,html[data-scene] .jc-pill{background:rgba(6,10,30,.5)}
+/* Lotus and Deepa: the flower or the lamp has the middle of the mala, and the number stands under it */
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jp-mala{width:min(84vw,38dvh,380px);margin-bottom:clamp(104px,17dvh,136px)}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jp-mala .disc{inset:calc(100% + 10px) -20% auto;background:none;border:0;box-shadow:none}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jp-mala .num{font-size:clamp(48px,8.5dvh,72px);line-height:1.05}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jp-mala .lbl,html:is([data-theme="lotus"],[data-theme="deepa"]) .jp-mala .of{display:none}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jp-mala .hint{margin-top:2px}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jc-ring{margin-bottom:112px}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jc-ring circle.bg{fill:none;stroke:none}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jc-c{inset:calc(100% + 8px) -30px auto}
+html:is([data-theme="lotus"],[data-theme="deepa"]) .jc-hint{max-width:none;margin-top:2px}
+
+/* ---- a practice is finished ---- */
+.fin{position:fixed;inset:0;z-index:98;color:#fff;animation:fade .25s}
+.fin-tx{position:absolute;left:24px;right:24px;top:calc(var(--safeT) + 9dvh);text-align:center;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.fin-tx h2{margin:0;font-size:var(--t28);line-height:1.2;font-weight:700;color:#fff}
+.fin-tx p{margin:8px 0 0;font-size:1rem;line-height:1.4;color:#F4EADC}
+.fin-x{position:absolute;inset:0;width:100%;height:100%;outline:none}
+.fin-wick{position:absolute;left:50%;top:48%;width:min(280px,80vw);height:min(360px,52dvh);transform:translate(-50%,-50%);border-radius:140px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fin-back{position:absolute;top:calc(var(--safeT) + 10px);left:16px}
+@media (max-height:520px){html[data-scene] .reader:not(.sg) .sc-gap{height:56px}}
+
+html[data-scene] .reader.flow .sc-gap{margin-bottom:calc(var(--safeB) + 18px)}
+html[data-scene] .reader.tight .sc-gap{height:72px}
+@media (max-height:700px){html:is([data-theme="lotus"],[data-theme="deepa"]) .jc-ring{margin-bottom:92px}html[data-scene] .jc-foot{margin-top:4px}html[data-scene] .jc-sizes{margin:10px 0}html[data-scene] .jc{padding-bottom:calc(var(--safeB) + 12px)}}

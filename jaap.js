@@ -202,6 +202,7 @@
     if (pop) { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
     J.beadEls.forEach((b, i) => { b.setAttribute('class', 'bead' + (i < lit ? (i === lit - 1 ? ' on cur' : ' on') : '')); });
     document.getElementById('jp-mala').classList.toggle('full', pos === M);
+    Scenes.count(pos, M, pos === M);
     document.getElementById('jp-ca').textContent = t.count ? `${plural(t.count, 'repetition')}` : 'Your Jaap';
     document.getElementById('jp-cb').textContent = t.count ? `${plural(Math.floor(t.count / M), 'mala')} of ${M} this session${t.seconds >= 60 ? ' · ' + dur(t.seconds) : ''}` : 'Take a slow, deep breath';
     document.getElementById('jp-hint').textContent = t.count ? (pos === M ? 'Mala complete' : `${M - pos} to complete this mala`) : 'Tap to count';
