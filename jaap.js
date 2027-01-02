@@ -34,6 +34,14 @@
     ['beej-rahu', 'Om Bhraam Bhreem Bhraum Sah Rahave Namah', 'Rahu Beej Mantra', 'To ease Rahu’s restlessness and confusion.'],
     ['beej-ketu', 'Om Sraam Sreem Sraum Sah Ketave Namah', 'Ketu Beej Mantra', 'For detachment and spiritual insight.'],
   ];
+  // Sanskrit text for presets; Telugu is produced from it with the app's toTelugu()
+  const SCRIPT = {
+    'beej-surya': 'ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः', 'beej-chandra': 'ॐ श्रां श्रीं श्रौं सः चन्द्राय नमः', 'beej-mangal': 'ॐ क्रां क्रीं क्रौं सः भौमाय नमः',
+    'beej-budha': 'ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः', 'beej-guru': 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः', 'beej-shukra': 'ॐ द्रां द्रीं द्रौं सः शुक्राय नमः',
+    'beej-shani': 'ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः', 'beej-rahu': 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः', 'beej-ketu': 'ॐ स्रां स्रीं स्रौं सः केतवे नमः',
+  };
+  const tel = (x) => (typeof window.toTelugu === 'function' ? window.toTelugu(x) : '');
+  const scriptHtml = (key, cls) => SCRIPT[key] ? `<div class="${cls}"><span lang="sa">${SCRIPT[key]}</span><span lang="te">${tel(SCRIPT[key])}</span></div>` : '';
   const TYPES = {
     scheduled: ['Scheduled reminder', 'A notification at the time you choose.'],
     incomplete_goal: ['Incomplete goal', 'Only if today\'s daily goal is not yet complete at this time.'],
@@ -190,7 +198,7 @@
       <header><button class="jp-ic" data-jact="c-min" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="mid"><div class="a" id="jp-ca"></div><div class="b" id="jp-cb"></div></div>
         <button class="jp-fin" data-jact="c-finish">✓ Finish</button></header>
-      <div class="stage"><div class="name">${esc(mname(s.mantra_id))}</div><div class="sub" id="jp-sub"></div>
+      <div class="stage"><div class="name ${mname(s.mantra_id).length > 22 ? 'long' : ''}">${esc(mname(s.mantra_id))}</div>${scriptHtml((mantra(s.mantra_id) || {}).preset_key, 'jp-scr')}<div class="sub" id="jp-sub"></div>
         <div class="jp-sizes" role="group" aria-label="Beads in one mala">${SIZES.map((n) => `<button class="${n === rsize() ? 'on' : ''}" data-jact="c-size" data-id="${n}">${n}</button>`).join('')}</div>
         <div class="jp-mala" id="jp-mala" role="button" aria-label="Count one repetition">${beads()}
           <div class="disc"><div class="lbl">Bead</div><div class="num" id="jp-num">0</div><div class="of" id="jp-of">of ${rsize()}</div><div class="hint" id="jp-hint">Tap to count</div></div></div></div>
@@ -698,7 +706,7 @@
   function drawPresets() {
     const f = J.form, have = new Set(liveMantras().map((m) => m.preset_key)), q = f.q.trim().toLowerCase();
     const list = PRESETS.filter((p) => !have.has(p[0]) && (!q || (p[1] + ' ' + p[2]).toLowerCase().includes(q)));
-    document.getElementById('jp-presets').innerHTML = list.map((p) => `<button class="jp-preset ${f.sel.has(p[0]) ? 'on' : ''}" data-jact="preset" data-id="${p[0]}"><div><div class="n">${p[1]}</div><div class="s">${p[2]}</div><div class="d">${p[3]}</div></div><span class="ck">✓</span></button>`).join('')
+    document.getElementById('jp-presets').innerHTML = list.map((p) => `<button class="jp-preset ${f.sel.has(p[0]) ? 'on' : ''}" data-jact="preset" data-id="${p[0]}"><div><div class="n">${p[1]}</div>${scriptHtml(p[0], 'jp-pscr')}<div class="s">${p[2]}</div><div class="d">${p[3]}</div></div><span class="ck">✓</span></button>`).join('')
       || `<div class="muted" style="font-size:var(--t15);padding:6px 2px">${q ? 'No match. You can add it as your own below.' : 'All suggested mantras are already added.'}</div>`;
   }
   function addMantras() {

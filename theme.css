@@ -206,3 +206,15 @@ html[data-theme="day"] .rcard:not(.v) .ctext,html[data-theme="day"] .doha,html[d
 .pc{display:block;width:100%;text-align:left;font:inherit;background:#1F2D2B;color:#fff;border:0;border-radius:16px;padding:14px 16px;margin:8px 0 12px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 html[data-theme="night"] .pc{background:#18222A;border:1px solid var(--line)}
 .pc i[class^="dot-"]{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+
+/* Naam Jaap: Sanskrit + Telugu lines for beej mantras */
+.jp-scr{display:flex;flex-direction:column;gap:4px;margin-top:8px;text-align:center}
+.jp-scr span{font-family:"Noto Serif Devanagari",serif;font-size:19px;font-weight:500;color:#FFB93E;line-height:1.45}
+.jp-scr span[lang="te"]{font-family:"Noto Serif Telugu","Noto Sans Telugu",serif;color:rgba(255,255,255,.8);font-size:18px}
+.jp-pscr{display:flex;flex-direction:column;margin:4px 0 2px}
+.jp-pscr span{font-family:"Noto Serif Devanagari",serif;font-size:15.5px;color:var(--accent);line-height:1.5}
+.jp-pscr span[lang="te"]{font-family:"Noto Serif Telugu","Noto Sans Telugu",serif;color:var(--muted)}
+.jp-counter .name.long{font-size:clamp(18px,5.2vw,23px);line-height:1.25}
+.jp-counter .stage{justify-content:safe center}
+.jp-counter:has(.jp-scr) .jp-mala{width:min(82vw,43dvh,400px);margin-top:12px}
+.jp-counter:has(.jp-scr) .sub{margin-top:6px}
