@@ -24,6 +24,15 @@
     ['vasudevaya', 'Om Namo Bhagavate Vasudevaya', 'Dwadashakshari Mantra', 'The twelve-syllable mantra of Vishnu.'],
     ['durgayai', 'Om Dum Durgayai Namah', 'Durga Mantra', 'A salutation to Durga Maa, for protection and resolve.'],
     ['gayatri', 'Gayatri Mantra', 'Savitri Mantra', 'One repetition for each full recitation of the Gayatri.'],
+    ['beej-surya', 'Om Hraam Hreem Hraum Sah Suryaya Namah', 'Surya Beej Mantra · Sunday', 'For health, vitality and confidence.'],
+    ['beej-chandra', 'Om Shraam Shreem Shraum Sah Chandraya Namah', 'Chandra Beej Mantra · Monday', 'For a calm mind and emotional balance.'],
+    ['beej-mangal', 'Om Kraam Kreem Kraum Sah Bhaumaya Namah', 'Mangala Beej Mantra · Tuesday', 'For courage and to ease Kuja dosha.'],
+    ['beej-budha', 'Om Braam Breem Braum Sah Budhaya Namah', 'Budha Beej Mantra · Wednesday', 'For intellect, speech and learning.'],
+    ['beej-guru', 'Om Graam Greem Graum Sah Gurave Namah', 'Guru Beej Mantra · Thursday', 'For wisdom, guidance and blessings.'],
+    ['beej-shukra', 'Om Draam Dreem Draum Sah Shukraya Namah', 'Shukra Beej Mantra · Friday', 'For harmony, relationships and comfort.'],
+    ['beej-shani', 'Om Praam Preem Praum Sah Shanischaraya Namah', 'Shani Beej Mantra · Saturday', 'For patience, discipline and easing Shani.'],
+    ['beej-rahu', 'Om Bhraam Bhreem Bhraum Sah Rahave Namah', 'Rahu Beej Mantra', 'To ease Rahu’s restlessness and confusion.'],
+    ['beej-ketu', 'Om Sraam Sreem Sraum Sah Ketave Namah', 'Ketu Beej Mantra', 'For detachment and spiritual insight.'],
   ];
   const TYPES = {
     scheduled: ['Scheduled reminder', 'A notification at the time you choose.'],
